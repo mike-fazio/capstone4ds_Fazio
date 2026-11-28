@@ -4,10 +4,9 @@
 <!--
 Writing outline: Results
 
-1. Organize Results around monitoring coverage, environmental surfaces, oyster occurrences and background, MaxEnt selection and validation, fitted responses, predicted suitability, and HSI agreement. Reserve ecological explanations and management implications for Discussion.
-   - Use the saved water-quality summaries, IPDW validation results, four-partition ENMeval/maxnet exports, and aligned rasters for numerical results. The older five-fold dismo outputs describe a different model.
-   - Treat @tbl-maxent-selection and @fig-oyster-occurrences as active in the source. Other figure and table follow-ups are listed under Suggested fixes: Results.
-   - Use the saved logistic MaxEnt TIFF for the suitability results and HSI comparison. Both rasters use scores on a 0 to 1 scale, so apply the same class breaks to both.
+1. Present the findings in this order: water-quality coverage, environmental prediction results, oyster/model-input counts, MaxEnt candidate performance and the selected model, predicted suitability, and HSI agreement.
+2. Emphasize observed counts, numerical summaries, differences among candidate models or areas, and the relevant figure/table. Keep preprocessing rules, search grids, sampling procedures, metric definitions, and model-selection procedures in Methods. Reserve ecological explanations, limitations, and restoration implications for Discussion.
+3. Values below were checked against the current saved outputs on November 27, 2026. Output availability and remaining corrections are listed separately in Suggested fixes: Results.
 -->
 
 
@@ -131,12 +130,14 @@ oyster_points <- readRDS(
 <!--
 Writing outline: Water-Quality Data Coverage
 
-1. Start with 25,665 raw parameter records across 174 distinct station identifiers. The raw datasets span January 2005 through December 2024. Warm-season processing retained 11,946 observations (46.5%). Use @tbl-data-summary for the breakdown.
-   - Chlorophyll-a: 1,847 raw observations at 54 stations, 666 retained observations, 25 finite means across 27 bin rows.
-   - Dissolved oxygen: 6,261 at 169 stations, 3,010 retained, 68 of 68 finite. Salinity: 6,994 at 159 stations, 3,400 retained, 67 of 67 finite.
-   - Turbidity: 3,402 at 146 stations, 1,429 retained, 58 of 61 finite. Temperature: 7,161 at 169 stations, 3,441 retained, 68 of 68 finite.
-   - The 291 parameter-specific bin rows contain 286 finite means and represent 71 distinct bin IDs. The table's processed station counts are station groups within bins. They include some groups with no usable observations after screening.
-2. Describe the concentration of stations in Escambia and Pensacola Bays and the gaps farther east. Chlorophyll-a had especially sparse eastern coverage and was excluded before predictor interpolation for the final model. Use @fig-monitoring-coverage.
+1. Report the overall coverage: 25,665 raw parameter records from 174 distinct station identifiers; 11,946 retained observations (46.5% of the raw total). Use @tbl-data-summary for the parameter breakdown.
+   - Chlorophyll-a: 1,847 raw observations at 54 stations; 666 retained observations; 27 bin records, of which 25 have finite means.
+   - Dissolved oxygen: 6,261 observations at 169 stations; 3,010 retained; 68 finite means in 68 bin records.
+   - Salinity: 6,994 observations at 159 stations; 3,400 retained; 67 finite means in 67 bin records.
+   - Turbidity: 3,402 observations at 146 stations; 1,429 retained; 58 finite means in 61 bin records.
+   - Water temperature: 7,161 observations at 169 stations; 3,441 retained; 68 finite means in 68 bin records.
+2. Distinguish the 291 parameter-specific bin records from the 286 finite means and 71 distinct bin IDs. These are different counts, and 291 does not represent 291 independent locations.
+3. Describe the observed geographic coverage using @fig-monitoring-coverage: stations are concentrated in Escambia and Pensacola Bays, with fewer observations farther east. Chlorophyll-a has especially sparse eastern coverage and is absent from the final predictor set. Keep the exclusion criteria in Methods.
 -->
 
 
@@ -224,13 +225,12 @@ ggplot() +
 <!--
 Writing outline: Environmental Predictor Results
 
-1. Summarize the four water-quality sensitivity analyses.
-   - Each used 36 settings, with nine distance powers from 0.25 to 3.00 and ranges of 5, 10, 15, and 20 km, evaluated across five independently seeded five-fold spatial partitions. All four final surfaces used power 0.25 and a 10 km maximum range. Cite @fig-ipdw-sensitivity for the candidate settings and @tbl-ipdw-validation for repeated validation at the settings used.
-   - In the validation table, SD measures variation across spatial partitions, signed bias is predicted minus observed, and coverage refers to usable observed and predicted pairs. Compare errors within each parameter's measurement units.
-2. Add oyster recruitment as a separate fitted predictor result.
-   - Ten source estimates range from 0 to 14.76. The saved validation used power 0.25 and a 10 km range and reports MAE 5.510, RMSE 6.481, mean bias -0.808, and 10 of 10 usable pairs. These are from a separate validation summary. Confirm its fold design and the recruitment units before describing it alongside repeated water-quality validation.
-   - The recruitment surface has 33,323 finite 100 m cells, with range 0 to 14.76, mean 7.354, and SD 3.035. The processed input and shapefile identify the recruitment value field but leave its units unspecified. Use stats_oys_rec.rds and rast_oys_rec.tif for the saved results.
-   - List categorical sediment alongside recruitment and the four water-quality rasters when describing the six fitted predictors. Sediment categories in Methods are mud, muddy sand, and sand.
+1. Introduce the four water-quality surfaces and summarize the observed sensitivity results. Refer to @fig-ipdw-sensitivity for differences among candidate settings, @tbl-ipdw-validation for performance at the settings used, and @fig-environmental-rasters for geographic patterns. Leave the full tuning design and validation procedure in Methods.
+2. Report the settings associated with the final water-quality results once: distance power 0.25 and range 10 km. Individual parameter subsections should distinguish the minimum observed MAE from the MAE at these final settings.
+3. Include recruitment as a separate predictor result if retaining it in this section.
+   - Ten source values span 0 to 14.76. The saved validation summary reports MAE 5.510, RMSE 6.481, bias -0.808, and 10 usable pairs out of 10. Its units remain unresolved; do not present these errors as directly comparable with concentration or temperature errors.
+   - The recruitment surface contains 33,323 finite cells, with range 0 to 14.76, mean 7.354, and SD 3.035. Keep the units flagged until documented. These are separate saved results, not repeated-summary means with the same SD structure as the four water-quality variables.
+4. Do not repeat the predictor acquisition, interpolation equations, search grid, or spatial-fold construction here.
 -->
 
 
@@ -333,9 +333,10 @@ wrap_plots(sensitivity_plots, ncol = 2) +
 <!--
 Writing outline: Dissolved Oxygen
 
-1. Report a sensitivity MAE range of 0.426 to 0.507 mg/L. The minimum was 0.426 mg/L at power 0.75 and a 10 km range, with 100% coverage. Use @fig-ipdw-sensitivity.
-2. At the selected power 0.25 and 10 km range, report mean MAE 0.431 (SD 0.006), RMSE 0.552 (SD 0.004), mean bias +0.013 mg/L, and 100% coverage. Use @tbl-ipdw-validation.
-3. Describe the 33,792 finite cells, with range 5.28 to 7.99 mg/L, mean 6.52, and SD 0.26. Check the direction of the gradient and the locations of the lowest values against @fig-environmental-rasters before describing them in prose.
+1. Sensitivity result: mean MAE ranged from 0.426 to 0.507 mg/L. The minimum was 0.426 mg/L at power 0.75 and range 10 km, with 100% coverage (@fig-ipdw-sensitivity).
+2. Final-setting validation result: mean MAE 0.431 mg/L (SD 0.006), RMSE 0.552 mg/L (SD 0.004), bias +0.013 mg/L, and 100% coverage (@tbl-ipdw-validation). The positive bias indicates slightly higher predicted than observed values.
+3. Surface summary: 33,792 finite cells; range 5.28 to 7.99 mg/L; mean 6.52 and SD 0.26 mg/L.
+4. Geographic result: lower mapped values occur in East Bay and northern Blackwater Bay, with generally higher values toward the western/northwestern portion of the study domain. Use @fig-environmental-rasters. Describe the observed pattern without attributing it to a particular environmental cause.
 -->
 
 
@@ -347,9 +348,10 @@ Dissolved oxygen sensitivity had a mean MAE ranging from 0.426 to 0.507 mg/L. Th
 <!--
 Writing outline: Salinity
 
-1. Report a sensitivity MAE range of 2.397 to 3.125 ppt. The overall minimum was 2.397 ppt at power 3.00 and a 5 km range, with mean coverage of 96.1%. The best full-coverage setting was power 0.50 at 10 km, with MAE 2.489983 ppt. The selected 0.25 and 10 km setting had MAE 2.490102 ppt, about 0.000120 ppt higher than the best full-coverage setting. Use @fig-ipdw-sensitivity.
-2. At the selected setting, report mean MAE 2.490 (SD 0.036), RMSE 3.444 (SD 0.024), mean bias +0.140 ppt, and 100% coverage. Use @tbl-ipdw-validation.
-3. Describe the 33,792 finite cells, with range 2.31 to 26.73 ppt, mean 16.36, and SD 3.14. The map shows broadly higher values in southwestern Pensacola Bay and lower values toward northern Blackwater Bay. Use @fig-environmental-rasters.
+1. Sensitivity result: mean MAE ranged from 2.397 to 3.125 ppt. The overall minimum was 2.397 ppt at power 3.00 and range 5 km, with mean coverage 96.1% (@fig-ipdw-sensitivity).
+2. The best full-coverage setting was power 0.50/range 10 km, with MAE 2.489983 ppt. The final 0.25/10 km setting had MAE 2.490102 ppt, about 0.00012 ppt higher than the best full-coverage result and 0.093 ppt higher than the overall minimum. Keep these two comparisons distinct.
+3. Final-setting validation result: mean MAE 2.490 ppt (SD 0.036), RMSE 3.444 ppt (SD 0.024), bias +0.140 ppt, and 100% coverage (@tbl-ipdw-validation).
+4. Surface summary: 33,792 finite cells; range 2.31 to 26.73 ppt; mean 16.36 and SD 3.14 ppt. Mapped values are broadly higher in southwestern Pensacola Bay and lower toward northern Blackwater Bay (@fig-environmental-rasters).
 -->
 
 
@@ -361,9 +363,10 @@ The salinity sensitivity analysis had a mean MAE ranging from 2.397 ppt to 3.125
 <!--
 Writing outline: Turbidity
 
-1. Report a sensitivity MAE range of 0.696 to 0.847 NTU. The minimum was 0.696 NTU at power 1.00 and a 15 km range, with 95.1% coverage. Use @fig-ipdw-sensitivity.
-2. At the selected power 0.25 and 10 km range, report mean MAE 0.745 (SD 0.018), RMSE 0.937 (SD 0.026), mean bias -0.010 NTU, and 95.1% coverage. Three of 61 bin rows had nonfinite observed means after screening, leaving 58 usable pairs. Use @tbl-ipdw-validation.
-3. Describe the 33,790 finite cells, with range 0.03 to 5.23 NTU, mean 2.23, and SD 0.47. Use the mapped north-to-south contrast and check any more precise river-mouth statements against @fig-environmental-rasters.
+1. Sensitivity result: mean MAE ranged from 0.696 to 0.847 in the reported turbidity units. The minimum was 0.696 at power 1.00 and range 15 km, with 95.1% coverage (@fig-ipdw-sensitivity).
+2. Final-setting validation result: mean MAE 0.745 (SD 0.018), RMSE 0.937 (SD 0.026), bias -0.010, and 95.1% coverage (@tbl-ipdw-validation). The saved report/raster summaries label these units NTU; the processed CSV uses FTU, so the unit discrepancy remains to be resolved.
+3. There are 58 usable observed/predicted pairs among 61 validation rows. Three rows have nonfinite observed means. Do not describe the entire coverage shortfall as failed interpolation.
+4. Surface summary: 33,790 finite cells; range 0.03 to 5.23; mean 2.23 and SD 0.47. The map shows generally higher values in upper Escambia Bay and lower values toward southwestern Pensacola Bay (@fig-environmental-rasters). Use the confirmed unit consistently when finalizing this subsection.
 -->
 
 
@@ -376,9 +379,9 @@ The sensitivity analysis for turbidity reported a mean MAE range from 0.696 to 0
 <!--
 Writing outline: Water Temperature
 
-1. Report a sensitivity MAE range of 0.978 to 1.135 degrees C. The minimum was 0.978 degrees C at power 0.75 and a 10 km range, with 100% coverage. Use @fig-ipdw-sensitivity.
-2. At the selected power 0.25 and 10 km range, report mean MAE 0.988 (SD 0.015), RMSE 1.163 (SD 0.014), mean bias -0.063 degrees C, and 100% coverage. Use @tbl-ipdw-validation.
-3. Describe the 33,792 finite cells, with range 25.93 to 30.43 degrees C, mean 27.66, and SD 0.41. Use @fig-environmental-rasters for the cooler eastern and northeastern areas. These surfaces summarize long-term warm-season conditions.
+1. Sensitivity result: mean MAE ranged from 0.978 to 1.135 degrees C. The minimum was 0.978 degrees C at power 0.75 and range 10 km, with 100% coverage (@fig-ipdw-sensitivity).
+2. Final-setting validation result: mean MAE 0.988 degrees C (SD 0.015), RMSE 1.163 degrees C (SD 0.014), bias -0.063 degrees C, and 100% coverage (@tbl-ipdw-validation).
+3. Surface summary: 33,792 finite cells; range 25.93 to 30.43 degrees C; mean 27.66 and SD 0.41 degrees C. Relatively cooler areas appear around Blackwater Bay and central East Bay (@fig-environmental-rasters). Keep the description specific to these mapped warm-season mean values.
 -->
 
 
@@ -391,8 +394,9 @@ Mean MAE for the water temperature sensitivity analysis ranged from 0.978 to 1.1
 <!--
 Writing outline: Predictor output tables and figures
 
-1. Use @fig-ipdw-sensitivity for the tuning grid, @tbl-ipdw-validation for error and coverage at the settings used, and @fig-environmental-rasters for the spatial patterns in the four water-quality surfaces.
-2. The four water-quality paragraphs call for @tbl-raster-summary. Restore that table from prediction_summary_stats.csv or revise the references. Add a labeled recruitment panel or table if the recruitment section refers to one.
+1. Keep the shared outputs together and refer to each for the result it actually contains: candidate MAE differences in @fig-ipdw-sensitivity, final-setting errors and coverage in @tbl-ipdw-validation, and geographic patterns in @fig-environmental-rasters.
+2. Use a separate numerical summary for raster ranges, means, SDs, and finite-cell counts. The current four water-quality paragraphs cite a raster-summary table that is not defined; the pending reference issue is listed in Suggested fixes: Results.
+3. The current shared table and map cover four water-quality variables. Do not describe recruitment results as displayed in those outputs unless recruitment is added to the report outputs.
 -->
 
 ```{r}
@@ -519,10 +523,9 @@ tmap::tmap_save(p_map, here::here("4-tables-and-figures", "maps", "Prediction_Ra
 <!--
 Writing outline: Oyster Occurrence and Background Data
 
-1. Describe how 443 processed mapped reef records became 35 after 1 km thinning (seed 42), then 34 after removing one record with incomplete predictor coverage. Raster-cell deduplication removed zero additional presences.
-2. Report 34 modeled presences and 10,000 background points sampled from other cells with complete coverage of the six predictors. Background points represent available environmental conditions [@Phillips2009; @Elith2011].
-   - @fig-oyster-occurrences now uses occurrence_comparison.png, with a panel for the full input set and a second panel for the processed presences and background points. Use this figure for the before-and-after comparison. Use a separate plot if showing partition assignments.
-3. Report held-out presence counts of 9, 8, 9, and 8 and background counts of 5,706, 432, 2,594, and 1,268 across the four ENMeval geographic partitions. Use maxent_cross_validation_metrics.csv.
+1. Report the sample counts as outcomes: 443 processed mapped reef records; 35 retained after thinning, a reduction of 408; one additional record lacked predictor coverage, leaving 34 modeled presences. No additional presences were lost to raster-cell duplication.
+2. Final model-input counts are 34 presences and 10,000 background points. Use @fig-oyster-occurrences for the original versus final spatial distributions, with background shown in the second panel. Describe the concentration of the mapped records without repeating the thinning distance, random seed, or sampling rules.
+3. Report presence counts of 9, 8, 9, and 8 across the four held-out partitions and background counts of 5,706, 432, 2,594, and 1,268. The background counts vary substantially more than the presence counts. Leave partition construction and the explanation of presence/background data in Methods.
 -->
 
 Initial oyster presence data was heavily skewed and had to be thinned in order to avoid spatial bias in the model. The thinning process removed 408 of 443 records leaving 35 oyster reefs that had a minimum seperation distance of 1km. 1 additional oyster point was dropped due to lack of predictor coverage. The final model had 34 presences and 10,000 background points [@fig-oyster-occurrences]. The spatial partition held-out presence counts were well spit with values of 9, 8, 9, and 8. Background counts were less evenly split, with counts of 5,706, 432, 2,594, and 1,268, respectively. 
@@ -643,12 +646,18 @@ The lowest AICc (677.70) was achieved by the LQ configuration with a regularizat
 <!--
 Writing outline: MaxEnt Model Tuning and Selection
 
-1. Summarize all 24 candidates across 96 partition evaluations. Mean validation AUC ranged from 0.460 to 0.703, and 11 of 24 candidates had mean validation AUC at or below 0.50. Training AUC ranged from 0.747 to 0.863. Mean validation CBI ranged from -0.353 to 0.334, mean 10th-percentile omission from 11.46% to 25.00%, AICc from 677.70 to 693.66, and nonzero coefficients from 3 to 14.
-2. State the sequential selection rule and the trade-off. LQH with regularization multiplier 0.5 had 14 nonzero coefficients, tied LQHP/0.5 for the lowest mean 10th-percentile omission (11.46%), and won the tie on mean validation CBI (0.093 versus 0.046). It also had the highest mean validation AUC (0.703 versus 0.697 for LQHP/0.5).
-   - LQHP/1.0 had the highest mean validation CBI (0.334) and 22.22% omission. LQ/0.5 had the lowest AICc (677.70), with validation AUC 0.520, CBI -0.253, and 22.22% omission. Selected LQH/0.5 had AICc 691.30 and delta AICc 13.59. Use @tbl-maxent-selection for the leading candidates and maxent_tuning_results.csv for the full set.
-3. Report the selected model's internal validation and variation. Mean AUC was 0.703 (SD 0.136), mean 10th-percentile omission was 11.46% (SD 9.10 percentage points), and mean CBI was 0.093 (SD 0.525). Full-data training AUC was 0.862.
-   - In partitions 1 through 4, AUC was 0.843, 0.582, 0.590, and 0.796. Omission was 11.1%, 0%, 22.2%, and 12.5%. CBI was 0.161, -0.570, 0.069, and 0.712. The unweighted means give each partition equal weight. These are the same partitions used for tuning [@Roberts2017; @Kass2021].
-   - @tbl-maxent-selection is active and reads maxent_tuning_results.csv. It ranks by ascending mean omission, then descending mean CBI, and displays ten rows. Use maxent_selected_settings.csv, maxent_tuning_partition_metrics.csv, and the four-fold MaxEnt validation CSVs for the selected row and partition details.
+1. Summarize the candidate-model results. Across 24 configurations, mean validation AUC ranged from 0.460 to 0.703, with 11 candidates at or below 0.50. Training AUC ranged from 0.747 to 0.863. Mean validation CBI ranged from -0.353 to 0.334, mean 10th-percentile omission from 11.46% to 25.00%, AICc from 677.70 to 693.66, and nonzero coefficient count from 3 to 14.
+2. Identify the selected configuration and compare its observed scores with the leading alternatives (@tbl-maxent-selection).
+   - Selected LQH/0.5: 14 nonzero coefficients; highest mean validation AUC, 0.703; tied for the lowest mean omission, 11.46%; mean CBI 0.093.
+   - LQHP/0.5: the same 11.46% mean omission, validation AUC 0.697, and mean CBI 0.046. Describe the observed tie and CBI difference; leave the sequential selection rule in Methods.
+   - LQHP/1.0: highest mean validation CBI, 0.334, with mean omission 22.22%.
+   - LQ/0.5: lowest AICc, 677.70, with validation AUC 0.520, CBI -0.253, and mean omission 22.22%. The selected LQH/0.5 model had AICc 691.30 and delta AICc 13.59. Do not describe it as the minimum-AICc configuration.
+3. Report selected-model internal validation and its variability: mean AUC 0.703 (SD 0.136), mean omission 11.46% (SD 9.10 percentage points), and mean CBI 0.093 (SD 0.525). State full-data training AUC 0.862 separately.
+   - Partition 1: AUC 0.843, omission 11.1%, CBI 0.161.
+   - Partition 2: AUC 0.582, omission 0%, CBI -0.570.
+   - Partition 3: AUC 0.590, omission 22.2%, CBI 0.069.
+   - Partition 4: AUC 0.796, omission 12.5%, CBI 0.712.
+4. Keep the narrative descriptive. Metric definitions, candidate-grid construction, selection criteria, and validation procedures belong in Methods; explanations of weak or variable performance belong in Discussion.
 -->
 
 ```{r}
@@ -691,8 +700,9 @@ kable(
 <!--
 Writing outline: Environmental-Variable Influence
 
-1. Report the fitted responses after checking outputs from the selected LQH/0.5 model. The model notebook plots numeric predictors that have retained features. For any response or sediment contrast, identify the scale and how other predictors were held fixed [@Elith2011; @Merow2013].
-2. The saved maxnet model contains 14 nonzero coefficients across different feature transformations. Contribution and permutation importance require dedicated summaries. The existing @fig-variable-importance and @fig-response-curves chunks are disabled and expect RDS files that are absent. Use current-model outputs if adding these sections.
+1. This subsection has no current numerical predictor-importance or response-curve results available for reporting. Keep it pending rather than adding unverified rankings, optima, or response directions.
+2. If current results become available, report the observed response patterns or supported importance values and cite the actual output. The 14 retained model coefficients are not a contribution/permutation-importance table, and the older dismo percentages describe a different fit.
+3. The current response and importance figure placeholders remain unavailable; see Suggested fixes: Results. Leave explanations of model features and response-curve construction in Methods, and ecological interpretation in Discussion.
 -->
 
 ```{r}
@@ -776,10 +786,15 @@ ggplot(
 <!--
 Writing outline: Predicted Oyster Habitat Suitability
 
-1. Report relative suitability from the saved logistic raster, maxent_suitability.tif. At 400 sampled finite cells it matched logistic predictions from the saved maxnet model within 0.00000003. Use this raster for both the suitability map and the HSI comparison.
-   - The saved raster covers 32,455 finite 100 m cells (324.55 square km). Scores range from effectively 0 to 0.987, with mean 0.2364, SD 0.2198, median 0.1712, and first and third quartiles of 0.0188 and 0.4225.
-   - Using five equal intervals across the full MaxEnt domain, [0, 0.20) has 17,204 cells (53.01%), [0.20, 0.40) has 6,324 (19.49%), [0.40, 0.60) has 6,903 (21.27%), [0.60, 0.80) has 1,954 (6.02%), and [0.80, 1] has 70 (0.22%).
-2. Describe the geographic pattern after checking the map against the selected raster. Connect @fig-maxent-suitability to the TIFF or a map verified against it. Suitability_Map_Classified.png uses six display intervals. Use the five equal intervals for the HSI comparison. Describe the scores as relative suitability over cells with complete predictor coverage [@Elith2011; @Merow2013].
+1. Summarize the final saved prediction: 32,455 finite 100 m cells, covering 324.55 square km. Logistic relative-suitability scores range from effectively 0 to 0.987, with mean 0.2364, SD 0.2198, median 0.1712, and first/third quartiles 0.0188/0.4225.
+2. Describe the distribution across the five comparison intervals, using the full MaxEnt prediction domain as the denominator:
+   - 0 to <0.20: 17,204 cells (53.01%).
+   - 0.20 to <0.40: 6,324 cells (19.49%).
+   - 0.40 to <0.60: 6,903 cells (21.27%).
+   - 0.60 to <0.80: 1,954 cells (6.02%).
+   - 0.80 to 1: 70 cells (0.22%).
+3. Describe the broad spatial pattern shown in the existing suitability map: relatively higher scores toward eastern East Bay, intermediate values in central/lower Escambia Bay, and lower values across much of southwestern Pensacola Bay and the upper Escambia/Blackwater areas. Keep the description qualitative; no bay-level zonal statistics are available.
+4. Use @fig-maxent-suitability only after its report output is connected. The numerical interpretation is relative suitability. Keep prediction generation, output transformation, and the comparison-classification procedure in Methods.
 -->
 
 
@@ -833,10 +848,16 @@ par(old_par)
 <!--
 Writing outline: Comparison with the Existing HSI
 
-1. State the comparison domain and settings. Reproducing 3-scripts/5-hsi-comparison.qmd aligns the saved MaxEnt and normalized HSI rasters to complete_mask.tif with bilinear resampling. There are 31,774 paired 100 m cells (317.74 square km), 681 fewer than the full MaxEnt raster.
-   - Compare the saved logistic MaxEnt surface with the normalized HSI using shared class breaks of 0, 0.20, 0.40, 0.60, 0.80, and 1. The breaks define the same numerical intervals for both scores. Their ecological interpretations depend on each model's scale [@Geselbracht2024; @Elith2011].
-2. Report exact agreement in 8,750 cells (27.54%) and agreement within one class, including exact matches, in 23,315 cells (73.38%). HSI class was higher in 17,911 cells (56.37%) and MaxEnt class in 5,113 (16.09%). Continuous Spearman rho was 0.273 across the aligned surfaces. Use these metrics for descriptive model agreement [@Johnson2005].
-3. Use HSI class minus MaxEnt class for the difference map, where positive values indicate higher HSI, negative values indicate higher MaxEnt, and zero indicates exact class agreement. The disabled Results comparison chunks still use placeholder inputs and a continuous difference in the opposite direction. Align the table, figure, and captions to the reproduced comparison before describing geographic patterns.
+1. Begin with the actual shared coverage: 31,774 paired cells, representing 317.74 square km. This is 681 cells (6.81 square km) fewer than the full MaxEnt prediction domain.
+2. Report class agreement on that shared domain:
+   - Exact agreement: 8,750 cells (27.54%).
+   - Agreement within one class, including exact matches: 23,315 cells (73.38%).
+   - Higher HSI class: 17,911 cells (56.37%).
+   - Higher MaxEnt class: 5,113 cells (16.09%).
+   - Continuous Spearman correlation: rho = 0.273.
+3. Keep the five-class comparisons separate from continuous correlation and from the full-domain MaxEnt class percentages above. Use @tbl-hsi-comparison when the current results are shown in that table.
+4. Describe the observed difference-map pattern after connecting @fig-hsi-comparison. The existing map shows higher HSI classes through much of southwestern Pensacola Bay and parts of central East Bay, with higher MaxEnt classes toward the eastern end of East Bay. The legend distinguishes higher HSI, higher MaxEnt, and equal classes; equality means the same class, not identical continuous scores.
+5. Keep raster alignment, resampling, normalization, class-break selection, and the difference formula in Methods. Explanations for disagreement, biological interpretation, and claims about which model is better belong in Discussion.
 -->
 
 ```{r}
@@ -1012,23 +1033,31 @@ ggplot(
 <!--
 Writing outline: Summary of Major Results
 
-1. Water-quality coverage: 11,946 of 25,665 observations retained, with 286 finite parameter-bin means. Chlorophyll-a was excluded because of sparse spatial coverage.
-2. Four water-quality surfaces: power 0.25 and range 10 km, with repeated MAE of 0.431 mg/L for oxygen, 2.490 ppt for salinity, 0.745 NTU for turbidity, and 0.988 degrees C for temperature.
-3. Selected MaxEnt: LQH with regularization multiplier 0.5, using 34 presences and 10,000 background points. Mean four-partition AUC was 0.703 (SD 0.136) and omission was 11.46% (SD 9.10 percentage points).
-4. The saved logistic suitability surface covered 324.55 square km, with mean relative suitability 0.236. Across 317.74 square km shared with the HSI, exact agreement was 27.54%, agreement within one class was 73.38%, and Spearman rho was 0.273.
+1. Summarize the coverage finding: 11,946 of 25,665 observations retained, represented by 286 finite parameter-bin means. Chlorophyll-a had the most limited spatial coverage and was absent from the fitted predictor set.
+2. Summarize environmental prediction errors, without repeating the tuning procedure: mean MAE 0.431 mg/L for dissolved oxygen, 2.490 ppt for salinity, 0.745 in the reported turbidity units, and 0.988 degrees C for water temperature (@tbl-ipdw-validation).
+3. Summarize the selected MaxEnt result: LQH/0.5, 34 presences, 10,000 background points, mean validation AUC 0.703, mean omission 11.46%, and mean CBI 0.093. Briefly note the variation among partitions.
+4. End with the mapped prediction and comparison findings: 324.55 square km predicted, mean relative suitability 0.236; across 317.74 square km shared with the HSI, exact class agreement 27.54%, within-one-class agreement 73.38%, and Spearman rho 0.273. Refer to the final report outputs when available; leave implications and recommendations for Discussion.
 -->
 
 <!--
 Suggested fixes: Results
 
-1. Reconcile the visible draft with the saved results.
-   - Use 1,847 raw chlorophyll-a observations and specify 666 retained observations. Distinguish 291 parameter-bin rows from 286 finite means. Revise the retained-station column label or recompute counts of station identifiers with usable values.
-   - Use 0.426 mg/L for the minimum oxygen sensitivity MAE. For salinity, report that the selected setting was about 0.000120 ppt above the best full-coverage setting. The overall minimum was 2.397 ppt with 96.1% mean coverage. For turbidity, explain the 58 of 61 usable validation pairs. Cite the sensitivity figure for minimum candidate errors and the validation table for the chosen settings.
-   - Change 16 of 24 candidates to 11 of 24 at mean validation AUC at or below 0.50. Explain the omission and CBI selection rule and identify the held-out scores as internal spatial validation. The code for an exploratory null model specifies LQH/3 and supplies no saved null-model result for the selected LQH/0.5 fit.
-   - Check the dissolved oxygen gradient against the mapped values. Use 443 processed reef records for the occurrence input. Check the turbidity units before finalizing the table because the processed CSV labels turbidity as FTU while the Results table and raster summary use NTU.
-2. Connect the outstanding report outputs.
-   - The four visible @tbl-raster-summary references need a defining table, using prediction_summary_stats.csv or the current TIFFs. Use the active @tbl-maxent-selection for the leading configurations and the two-panel @fig-oyster-occurrences for the before-and-after occurrence and background figure.
-   - Six labeled results chunks still have eval: false (@fig-variable-importance, @fig-response-curves, @fig-maxent-suitability, @tbl-hsi-comparison, @fig-hsi-comparison, and @fig-hsi-scatter). The importance and response inputs need current-model exports. For suitability and HSI, use maxent_suitability.tif and normalized_suitability.tif with complete_mask.tif. Match the comparison table and captions to the five-class agreement, continuous Spearman correlation, and HSI-minus-MaxEnt class difference.
-   - Use the verified logistic TIFF for the final suitability and HSI figures. If the raster is regenerated, set the final prediction step in 3-scripts/4-model-eval.qmd to logistic and recalculate the raster summaries and HSI agreement from that output.
-   - Confirm recruitment units and how its ten observations were partitioned before writing that validation in the same terms as the four repeated water-quality analyses.
+1. Current numerical and wording corrections, for your review only:
+   - The visible coverage paragraph still gives 1,845 raw chlorophyll-a records; the current table and raw data give 1,847. Specify that 666 refers to retained observations, correct "fo", and distinguish 291 bin records from 286 finite means.
+   - The retained-station column uses sums of saved station groups, including groups without usable observations. If the intended result is stations contributing usable values, a current reconstruction gives 45 chlorophyll-a stations and 110 turbidity stations, rather than 48 and 122; dissolved oxygen, salinity, and temperature remain 145, 135, and 145. Clarify the intended count before updating the table.
+   - The oxygen minimum should round to 0.426 mg/L, not 0.425. Its existing westward-decrease sentence conflicts with the mapped East Bay/northern Blackwater minima. Correct "rater" when revising that paragraph.
+   - Salinity's approximately 0.00012 ppt difference is relative to the best full-coverage setting, not the overall minimum. The difference from the overall minimum is about 0.093 ppt. Refer to @fig-ipdw-sensitivity for candidate minima and @tbl-ipdw-validation for final-setting statistics.
+   - Turbidity has 58 usable validation pairs out of 61 rows; do not describe all missing pairs as interpolation failures. Its NTU versus FTU source-label discrepancy remains unresolved. The recruitment units also remain unspecified; do not invent them.
+   - The visible MaxEnt paragraph still says 16 of 24 candidates have mean validation AUC <=0.50; the saved tuning table gives 11. The selected LQH/0.5 versus LQHP/0.5 comparison and the minimum-AICc comparison now agree with the saved outputs; retain those findings.
+   - The occurrence paragraph's exclusion counts now agree with the saved results. When revising, keep 443/35/34 and 408/1 exclusions as results, with thinning rules and sampling procedures in Methods. Correct "seperation" and "well spit" without claiming that thinning eliminated sampling bias.
+   - Do not introduce a null-model p-value, current predictor-importance percentages, or numerical response optima: no corresponding saved results were located for this selected fit.
+
+2. Current figure/table references and output availability:
+   - Active report outputs are @tbl-data-summary, @fig-monitoring-coverage, @fig-ipdw-sensitivity, @tbl-ipdw-validation, @fig-environmental-rasters, @fig-oyster-occurrences, and @tbl-maxent-selection. The occurrence figure is an active static image even though its generator chunk is disabled.
+   - Four visible @tbl-raster-summary references still lack a defining table. Add an actual raster-summary output or revise those references; the saved prediction_summary_stats.csv contains the four water-quality summaries.
+   - Six placeholders remain disabled: @fig-variable-importance, @fig-response-curves, @fig-maxent-suitability, @tbl-hsi-comparison, @fig-hsi-comparison, and @fig-hsi-scatter. Their labels do not establish that the outputs are rendered. The expected RDS inputs are absent.
+   - Existing static assets available for the pending suitability/comparison results are Suitability_Map.png, habitat-suitability-classified-hsi.png, habitat-suitability-classified-me.png, and habitat-favorabilty-comparison.png in 4-tables-and-figures/maps. The three comparison images use five classes; Suitability_Map_Classified.png uses six intervals. Match each reported percentage to the figure's actual classes and domain.
+   - The disabled comparison table currently lists different statistics from the five-class agreement results above. The disabled difference figure describes continuous MaxEnt minus HSI, while the existing comparison image shows HSI class minus MaxEnt class. Match the displayed results, labels, and caption before citing the output.
+   - Bracketed figure/table cross-references are supported by Quarto; [@fig-oyster-occurrences] and [@tbl-maxent-selection] do not require bracket removal. Correct missing output targets rather than treating brackets alone as an error. Reference: https://quarto.org/docs/authoring/cross-references.html#references .
+   - The data-summary table chunk currently has echo: true, so its R code can appear in the rendered Results. Consider hiding that code when finalizing the report; no chunk options were changed here.
 -->

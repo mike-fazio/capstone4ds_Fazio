@@ -1,0 +1,496 @@
+---
+pagetitle: "Oyster habitat modeling in Pensacola Bay"
+bibliography: references.bib
+# Correct source metadata for this presentation only; the project bibliography is unchanged.
+references:
+  - id: LaPeyre2021
+    type: report
+    author:
+      - family: La Peyre
+        given: Megan K.
+      - family: Marshall
+        given: Danielle A.
+      - family: Sable
+        given: Shaye E.
+    issued:
+      date-parts: [[2021]]
+    title: "Oyster model inventory: Identifying critical data and modeling approaches to support restoration of oyster reefs in coastal U.S. Gulf of Mexico waters"
+    publisher: U.S. Geological Survey
+    genre: Open-File Report
+    number: 2021-1063
+    number-of-pages: 40
+    DOI: 10.3133/ofr20211063
+    URL: https://pubs.usgs.gov/publication/ofr20211063
+link-citations: true
+format:
+  revealjs:
+    theme: simple
+    title-slide: false
+    width: 1600
+    height: 900
+    margin: 0.045
+    center: false
+    transition: none
+    slide-number: c/t
+    show-slide-number: all
+    controls: true
+    progress: false
+    auto-stretch: false
+    embed-resources: true
+    show-notes: false
+    pdf-max-pages-per-slide: 1
+    pdf-separate-fragments: false
+    include-in-header:
+      text: |
+        <style>
+        :root { --ink:#152f3a; --accent:#087f8c; --muted:#52656e; }
+        .reveal { font-family:Arial,Helvetica,sans-serif; font-size:32px; color:var(--ink); }
+        .reveal .slides { text-align:left; }
+        .reveal .slides section { padding:8px 0 0; box-sizing:border-box; }
+        .reveal h1,.reveal h2,.reveal h3 { font-family:Arial,Helvetica,sans-serif; text-transform:none; color:var(--ink); font-weight:700; }
+        .reveal h2 { font-size:58px; line-height:1.12; margin:0 0 30px; }
+        .reveal h3 { font-size:36px; line-height:1.2; margin:20px 0 18px; }
+        .reveal p,.reveal li { line-height:1.32; }
+        .reveal p { margin:16px 0; }
+        .reveal li { margin-bottom:18px; }
+        .reveal ul,.reveal ol { margin-left:1.05em; }
+        .reveal strong { color:var(--accent); font-weight:700; }
+        .reveal .columns { gap:48px; align-items:flex-start; }
+        .reveal .column { min-width:0; }
+        .reveal figure { margin:0; }
+        .reveal img { border:0; box-shadow:none; margin:0; }
+        .reveal .fig-wide img { width:100%; height:590px; object-fit:contain; }
+        .reveal .fig-tall img { width:100%; height:650px; object-fit:contain; }
+        .reveal .fig-pair img { width:100%; height:530px; object-fit:contain; }
+        .reveal .source { font-size:20px; line-height:1.25; color:var(--muted); margin-top:16px; }
+        .reveal .small { font-size:26px; line-height:1.3; }
+        .reveal .lead { font-size:42px; line-height:1.22; max-width:1240px; margin:28px 0 40px; }
+        .reveal .big { font-size:78px; font-weight:700; color:var(--accent); margin:8px 0 0; }
+        .reveal table { font-size:30px; width:100%; border-collapse:collapse; margin:20px 0; }
+        .reveal table th { color:var(--ink); border-bottom:3px solid var(--accent); padding:16px 18px; }
+        .reveal table td { border-bottom:1px solid #c9d3d7; padding:16px 18px; vertical-align:top; }
+        .reveal .model-table td,.reveal .model-table th { width:50%; }
+        .reveal .model-table td { padding-top:28px; padding-bottom:28px; }
+        .reveal section.cover h2 { font-size:88px; margin-top:120px; max-width:1250px; }
+        .reveal section.cover .subtitle { font-size:38px; color:var(--accent); max-width:1230px; margin-top:38px; }
+        .reveal section.cover .author { font-size:30px; margin-top:90px; }
+        .reveal .slide-number { font-family:Arial,Helvetica,sans-serif; font-size:17px; color:var(--muted); background:transparent; }
+        .reveal #refs { font-size:21px; line-height:1.23; columns:2; column-gap:55px; }
+        .reveal #refs .csl-entry { break-inside:avoid; margin-bottom:24px; }
+        .reveal .references h2 { margin-bottom:35px; }
+        @media print { .reveal .slide-number { font-size:17px; } }
+        </style>
+execute:
+  eval: false
+  echo: false
+---
+
+## Oyster habitat modeling<br>in Pensacola Bay {.cover}
+
+<!--
+Presentation pacing: slides 1 to 12 total 12 minutes of planned speaking time.
+Slide 13 is for questions. Slide 14 is a reference slide.
+All visuals are existing project images. This source contains no executable cells.
+The notes identify the saved source files for empirical results.
+Render this QMD with Quarto revealjs, then use Print View / Save as PDF for a slide PDF.
+-->
+
+::: {.subtitle}
+Comparing Maximum Entropy modeling with a Habitat Suitability Index
+:::
+
+::: {.author}
+M. V. Fazio<br>
+M.S. in Data Science, University of West Florida
+:::
+
+::: {.notes}
+Time: 0:25. Cumulative: 0:25.
+
+This project asks whether a model fitted to mapped oyster locations can add useful information to an existing habitat planning approach. I will focus on the data science decisions: preparing spatial observations, testing predictions across geography, and comparing model outputs. Habitat suitability means the score a model assigns to how compatible a location's conditions are with oyster habitat.
+
+Sources: capstone.qmd author and affiliation; 5-report/_1-introduction.qmd, Study Objective.
+:::
+
+## A spatial problem in restoration planning
+
+:::: {.columns}
+::: {.column width="41%"}
+
+Oyster reefs provide habitat and support coastal ecosystems.
+
+Restoration planning needs to account for **conditions that vary across the estuary**.
+
+This study covers portions of Pensacola, Escambia, East, and Blackwater Bays.
+
+::: {.source}
+[@Geselbracht2024; @LaPeyre2021]
+:::
+:::
+
+::: {.column width="59%"}
+::: {.fig-tall}
+![](4-tables-and-figures/maps/study_area.png){fig-alt="Study boundary covering the modeled portions of the Pensacola Bay System."}
+:::
+:::
+::::
+
+::: {.notes}
+Time: 0:50. Cumulative: 1:15.
+
+An estuary is where freshwater and seawater mix, so conditions can change substantially over short distances. Oyster reefs are habitat formed by oysters, with ecological and economic value. The practical context is deciding which areas deserve closer investigation for restoration. The red boundary is the modeled domain, not every part of the broader bay system. This presentation examines model evidence rather than recommending a particular restoration site.
+
+Sources: 5-report/_1-introduction.qmd and _2-methods.qmd; original study_area.png. The image retains its original basemap and labels.
+:::
+
+## Two approaches to habitat suitability
+
+::: {.model-table}
+| Habitat Suitability Index (HSI) | Maximum Entropy (MaxEnt) |
+|:--|:--|
+| Suitability scores assigned to environmental conditions | Relationships fitted between reef locations and environmental conditions |
+| Scores combined using chosen weights | Model complexity controlled through regularization |
+| Recreated, modified PPBEP model | Occurrence-based fitted model |
+:::
+
+**Study question:** Can MaxEnt provide a useful complement to the HSI?
+
+::: {.source}
+[@Geselbracht2024; @Phillips2006; @Elith2011]
+:::
+
+::: {.notes}
+Time: 1:00. Cumulative: 2:15.
+
+The HSI encodes suitability rules and weights based on ecological knowledge and the supplied methodology. MaxEnt fits relationships using the conditions at known reef locations compared with conditions available across the study area. Regularization penalizes complexity, a familiar idea in statistical learning. Both approaches produce spatial scores. PPBEP is the Pensacola and Perdido Bays Estuary Program. The comparator here is a recreated PPBEP modification of the earlier HSI, rather than an unchanged copy of the published map. The aim is to assess whether this additional approach contributes useful information, not to assume that it is superior.
+
+Sources: current Methods, Species Distribution Model and HSI vs MaxEnt Comparison; published model framework citations on the slide.
+:::
+
+## Preparing environmental observations
+
+:::: {.columns}
+::: {.column width="49%"}
+
+### 25,665 observations
+
+Across **174 monitoring sites** and five water-quality datasets.
+
+1. Check values and measurement units
+2. Apply the IQR outlier screen
+3. Retain May to October observations
+4. Average within station and year, then across years and 2 km bins
+
+:::
+::: {.column width="51%"}
+
+### Six final predictors
+
+- Salinity and dissolved oxygen
+- Water temperature and turbidity
+- Sediment and oyster recruitment
+
+::: {.small}
+Turbidity describes water cloudiness. Recruitment refers to young oysters joining the population.
+
+Chlorophyll-a was excluded because of limited spatial coverage.
+:::
+
+:::
+::::
+
+::: {.notes}
+Time: 1:05. Cumulative: 3:20.
+
+The saved water-quality observations span 2005 to 2024. Processing retained 11,946 of the 25,665 observations. The aggregation order prevents stations or years with many records from directly dominating every later averaging stage. The 2 km bins are a spatial aggregation unit. Salinity is salt content, dissolved oxygen is oxygen in the water, and sediment describes the bottom material. Recruitment comes from a separate estimate rather than the WQP observations. Chlorophyll-a was considered but did not become a MaxEnt predictor because its spatial coverage was limited. The IQR screen removes statistically extreme values, which is a methodological limitation because an extreme value can still be ecologically real.
+
+Sources: current Methods preprocessing; Results tbl-data-summary; six predictors in 3-scripts/4-model-eval.qmd. Counts use the table rather than the older chlorophyll-a prose count.
+:::
+
+## Environmental surfaces respect coastal barriers
+
+:::: {.columns}
+::: {.column width="55%"}
+::: {.fig-tall}
+![](4-tables-and-figures/maps/Prediction_Rasters.png){fig-alt="Four existing interpolated surfaces showing dissolved oxygen, salinity, turbidity, and temperature."}
+:::
+:::
+::: {.column width="45%"}
+
+**Inverse path distance weighting** estimates conditions between sampled locations.
+
+Nearby observations influence predictions through **water paths around land barriers**.
+
+The final surfaces use a **100 m grid**.
+
+::: {.small}
+The grid is finer than the underlying observational support.
+:::
+
+::: {.source}
+[@Stachelek2015]
+:::
+:::
+::::
+
+::: {.notes}
+Time: 0:55. Cumulative: 4:15.
+
+Ordinary distance-based interpolation can treat points separated by land as close neighbors. In this estuary, water paths can be more meaningful. IPDW estimates conditions using those paths. The four maps show the environmental gradients supplied to the habitat model. Each panel has its own units and scale, so yellow does not mean the same quantity in every panel. Sensitivity analysis tested 36 power/range combinations using repeated spatial validation. The chosen water-quality settings were power 0.25 and nominal range 10 km. A 100 m output cell does not mean that independent measurements exist every 100 m. Recruitment and sediment complete the six-layer predictor set but are not displayed in these four panels.
+
+Sources: 3-scripts/3-environmental-rasters.qmd; saved Prediction_Rasters.png; Results IPDW summaries. No interpolation was rerun for this deck.
+:::
+
+## Reef locations and background samples
+
+::: {.fig-wide}
+![](4-tables-and-figures/maps/occurrence_comparison.png){fig-alt="Original mapped reef locations compared with thinned presences and sampled background locations."}
+:::
+
+**443 mapped records** reduced to **34 modeled presences**, with **10,000 background points**.
+
+::: {.small}
+Background points represent available conditions. Their oyster absence is unknown.
+:::
+
+::: {.notes}
+Time: 0:55. Cumulative: 5:10.
+
+The original mapped reef locations cluster in parts of the system. One-kilometer thinning retained 35 points, and one point lacked complete predictor values, leaving 34 for modeling. Raster-cell deduplication did not remove any further points. The gray background sample describes available environmental conditions across complete predictor coverage. It is not a set of confirmed absences. This distinction matters for interpreting AUC and for understanding why the scores should be presented as relative suitability.
+
+Sources: saved occurrence_comparison.png; current Results occurrence section; maxent_cross_validation_metrics.csv totals. The existing figure shows 443 original records and 34 final presences with 10,000 background points.
+:::
+
+## Testing prediction across geographic regions
+
+:::: {.columns}
+::: {.column width="49%"}
+
+### Four spatial partitions
+
+Train on three geographic groups and test on the withheld group.
+
+Repeat until each group has served as the test set.
+
+This evaluates prediction across withheld areas.
+
+:::
+::: {.column width="51%"}
+
+### 24 model configurations
+
+Vary response shapes and the penalty for complexity.
+
+Select the lowest average omission rate, using the Boyce Index to break ties.
+
+**The same partitions guide tuning and reported validation.**
+
+:::
+::::
+
+::: {.source}
+[@Kass2021; @Roberts2017]
+:::
+
+::: {.notes}
+Time: 1:05. Cumulative: 6:15.
+
+Nearby points can share very similar conditions. Random splitting can therefore give an optimistic impression of prediction at new locations. ENMeval divides this dataset into four geographic partitions and evaluates each candidate across those partitions. The grid contains four feature-class combinations and six regularization multipliers. Features control the possible response shapes and regularization discourages complexity. The selected model uses linear, quadratic, and hinge features with multiplier 0.5. Omission is the fraction of withheld presences falling below a cutoff derived from training presences. The Continuous Boyce Index evaluates presence ranking and breaks ties. This is internal spatial evaluation, because the same folds were used to select the settings.
+
+Sources: current model notebook and maxent_selected_settings.csv; four spatial folds differ from the five-fold validation used for IPDW interpolation.
+:::
+
+## Performance varied across regions
+
+:::: {.columns}
+::: {.column width="40%"}
+
+::: {.big}
+0.703
+:::
+
+Mean validation AUC<br>
+SD **0.136**
+
+::: {.small}
+AUC summarizes ranking of held-out reef locations relative to background.
+
+It is not a percentage accuracy score.
+:::
+
+:::
+::: {.column width="60%"}
+
+| Test region | Reef locations | AUC | Omission |
+|:--|--:|--:|--:|
+| 1 | 9 | 0.843 | 11.1% |
+| 2 | 8 | 0.582 | 0.0% |
+| 3 | 9 | 0.590 | 22.2% |
+| 4 | 8 | 0.796 | 12.5% |
+
+::: {.small}
+Mean omission **11.46%**<br>
+Mean Continuous Boyce Index **0.093**
+
+Small test sets and variable scores limit confidence.
+:::
+
+:::
+::::
+
+::: {.notes}
+Time: 1:10. Cumulative: 7:25.
+
+AUC describes how the model ranks held-out reef conditions relative to the background conditions in each test region. The mean is 0.703, but the fold values range from about 0.58 to 0.84. Only eight or nine reef locations are withheld in each fold, so one omission changes that fold's estimate substantially. Mean omission is 11.46%, with SD 9.10 percentage points. The mean Continuous Boyce Index is 0.093 with SD 0.525, which gives little evidence of consistently useful presence ranking across all regions. Together these results call for restraint. They do not establish uniformly strong prediction or independent external validation.
+
+Sources: 4-tables-and-figures/tables/maxent_cross_validation_metrics.csv, maxent_cross_validation_summary.csv, and maxent_selected_settings.csv. All displayed values are rounded from those saved tables.
+:::
+
+## Predicted relative habitat suitability
+
+:::: {.columns}
+::: {.column width="67%"}
+::: {.fig-tall}
+![](4-tables-and-figures/maps/Suitability_Map.png){fig-alt="Existing continuous MaxEnt relative-suitability map, with higher scores toward eastern East Bay and lower scores in much of southwestern Pensacola Bay."}
+:::
+:::
+::: {.column width="33%"}
+
+### 324.55 km²
+
+Area with complete predictor coverage.
+
+Higher scores indicate greater **relative suitability under the fitted model**.
+
+::: {.small}
+The scores do not establish restoration success or calibrated occurrence probabilities.
+:::
+
+::: {.source}
+[@Elith2011]
+:::
+:::
+::::
+
+::: {.notes}
+Time: 0:55. Cumulative: 8:20.
+
+The saved map places relatively higher scores toward eastern East Bay and lower scores in much of southwestern Pensacola Bay and the upper bays. These are broad visual patterns, not bay-level statistical comparisons. The prediction domain contains 32,455 finite 100 m cells, or 324.55 square kilometers. The saved raster was previously checked against the saved maxnet model and matches logistic output. Interpret the numbers as relative suitability. They are not calibrated probabilities of presence, oyster abundance, or successful restoration. Areas without predictor coverage are outside the prediction domain.
+
+Sources: saved Suitability_Map.png; maxent_suitability.tif; current Results saved-raster summary. The presentation uses existing saved outputs without running the current model script.
+:::
+
+## Comparing the model maps
+
+:::: {.columns}
+::: {.column width="50%"}
+
+### Recreated PPBEP HSI
+
+::: {.fig-pair}
+![](4-tables-and-figures/maps/habitat-suitability-classified-hsi.png){fig-alt="Existing five-class HSI map."}
+:::
+:::
+::: {.column width="50%"}
+
+### MaxEnt
+
+::: {.fig-pair}
+![](4-tables-and-figures/maps/habitat-suitability-classified-me.png){fig-alt="Existing five-class MaxEnt map."}
+:::
+:::
+::::
+
+::: {.small}
+Five equal numeric intervals on both maps. Red indicates a lower class and green a higher class.
+:::
+
+::: {.notes}
+Time: 1:00. Cumulative: 9:20.
+
+The two maps use the same five numerical intervals from zero to one, making their different spatial patterns visible. However, equal numbers do not establish equivalent biological meaning. The HSI uses transformed scores and weights, while MaxEnt learns associations from mapped occurrences and background. The HSI also uses supplied environmental observations from 2017 to 2023, compared with the longer-period MaxEnt environmental inputs. It includes chlorophyll-a and oyster-distribution information. These are comparisons of completed model surfaces with different inputs as well as different modeling approaches.
+
+Sources: existing habitat-suitability-classified-hsi.png and habitat-suitability-classified-me.png; current Methods HSI subsection; 3-scripts/5-hsi-comparison.qmd. Five comparison intervals differ from the six intervals in Suitability_Map_Classified.png, which is not used here.
+:::
+
+## Model agreement was limited
+
+:::: {.columns}
+::: {.column width="53%"}
+
+| Comparison | Result |
+|:--|--:|
+| Same suitability class | **27.54%** |
+| Within one class, including matches | **73.38%** |
+| Continuous rank correlation | **0.273** |
+
+::: {.small}
+**317.74 km²** with values from both models.
+
+The map shows HSI class minus MaxEnt class.<br>
+Orange favors MaxEnt. Purple favors HSI.
+:::
+
+:::
+::: {.column width="47%"}
+::: {.fig-tall}
+![](4-tables-and-figures/maps/habitat-favorabilty-comparison.png){fig-alt="Existing class-difference map with orange where MaxEnt has a higher class and purple where HSI has a higher class."}
+:::
+:::
+::::
+
+::: {.notes}
+Time: 1:00. Cumulative: 10:20.
+
+The shared area contains 31,774 cells, fewer than the full MaxEnt domain because both models must have values. About 28% of these cells fall in the same class. About 73% are no more than one class apart, including those exact matches. Spearman rho of 0.273 indicates limited positive correspondence in the continuous ranking of cells. On the difference map, orange identifies cells with higher MaxEnt class and purple higher HSI class. A zero difference means the same class, not identical continuous predictions. Neither surface is ground truth, so this is an agreement map rather than a map of prediction error.
+
+Sources: saved habitat-favorabilty-comparison.png; current Results comparison outline; comparison calculations reproduced from 3-scripts/5-hsi-comparison.qmd with the current saved TIFFs. Exact matches 8,750, within-one matches 23,315, denominator 31,774. The source map file name retains its existing spelling.
+:::
+
+## What the comparison adds
+
+**MaxEnt provides another view of potential habitat, with clear limits.**
+
+- Spatial validation reveals uneven performance across regions
+- Different inputs and time periods complicate the comparison
+- Agreement and disagreement can guide further field assessment
+
+Independent observations and better input coverage are the next steps before site-level recommendations.
+
+::: {.source}
+Interpretation of this study's results, informed by [@LaPeyre2021; @Roberts2017].
+:::
+
+::: {.notes}
+Time: 1:40. Cumulative: 12:00.
+
+For a data science audience, the main lesson is that the workflow and the evaluation design matter as much as the choice of algorithm. This project documents a path from observations to environmental surfaces, then to a spatial model and a comparison with a planning index. Geographic validation shows why a single mean score can conceal differences among test regions.
+
+The comparison does not isolate the effect of the algorithm because the models use different inputs and observation periods. The HSI includes oyster-distribution information, so it is not independent biological ground truth for MaxEnt. Other limitations include only 34 modeled presences, uneven monitoring coverage, environmental averages that conceal short-duration extremes, and recruitment estimates from only ten source sites. The 100 m grid also has finer resolution than the observational support.
+
+The practical contribution is a complementary screening perspective and a way to identify locations or assumptions worth investigating. The next priority is independent field evidence, together with better environmental and recruitment coverage. Future sensitivity checks could examine thinning, interpolation, and class boundaries. Those are next steps, not analyses completed here.
+
+Sources: project results and recorded limitations; La Peyre et al. on oyster model data needs; Roberts et al. on structured validation. No claim of comparative restoration success or universal model superiority is made.
+:::
+
+## Questions
+
+::: {.lead}
+Where do spatial models help decision-making, and what evidence is needed before acting on their predictions?
+:::
+
+M. V. Fazio<br>
+University of West Florida
+
+::: {.notes}
+The planned talk ends at 12 minutes. Use the remaining time within the 15-minute limit for questions. The following reference slide is available for follow-up and has no planned speaking time.
+:::
+
+## References {.references}
+
+::: {#refs}
+:::
+
+::: {.notes}
+Project-specific values and assets are documented in the notes on each slide. Literature references support the ecological context and methodological interpretation. The original report, scripts, data, images, and bibliography remain the underlying source material.
+:::

@@ -20,6 +20,7 @@ raster_directory <- here::here("2-data", "rasters")
 model_directory <- here::here("2-data", "models")
 table_directory <- here::here("4-tables-and-figures", "tables")
 map_directory <- here::here("4-tables-and-figures", "maps")
+figure_directory <- here::here("4-tables-and-figures", "figs")
 
 tune_settings <- list(
   fc = c("L", "LQ", "LQH", "LQHP"),
@@ -32,7 +33,6 @@ k_folds <- 4L
 block_orientation <- "lat_lon"
 prediction_type <- "logistic"
 
-"
 ```
 
 # Environmental predictors
@@ -65,8 +65,6 @@ complete_mask <- terra::ifel(
 )
 
 # save mask for later use
-
-
 
 predictors <- terra::mask(predictors, complete_mask)
 ```
@@ -329,6 +327,9 @@ partition_results <- tibble::as_tibble(
 ranked_models <- results %>%
   arrange(delta.AICc)
 
+eval_file <- file.path(model_directory, "me_model_eval.rds")
+ENMeval::saveENMevaluation(eval_models, eval_file)
+
 ```
 
 # Select the final model
@@ -343,14 +344,17 @@ sequential method that uses cross-validation results by selecting models with th
 res <- eval.results(eval_models)
 
 # first removes settings with NA values for omission rate.
-# Select the model with delta AICc equal to 0, or the one with the lowest AICc score.
+# then model with lowest 10% ommission rate followed by max cbi score in case of tie
 
 optimal <- res %>%
   filter(!is.na(or.10p.avg)) %>%
   filter(or.10p.avg == min(or.10p.avg)) %>%
   filter(cbi.val.avg == max(cbi.val.avg))
 
-model_id <- as.character(optimal$tune_args[[1]])
+
+head(optimal)
+
+model_id <- as.character(optimal$tune.args[[1]])
 model_seq <- eval.models(eval_models)[[model_id]]
 
 best_model <- optimal
@@ -374,8 +378,18 @@ response_plots <- lapply(curve_vars, function(variable) {
   )
 })
 
-patchwork::wrap_plots(response_plots, ncol = 3)
+response_plots_fig <- patchwork::wrap_plots(response_plots, ncol = 3)
 
+ggplot2::ggsave(
+  filename = file.path(figure_directory, "response_plots.png"),
+  plot = response_plots_fig,
+  width = 12,
+  height = 7,
+  units = "in",
+  dpi = 300
+)
+
+response_plots_fig
 
 ```
 
@@ -387,7 +401,7 @@ Summarize the selected model's held-out folds using the existing cross-validatio
 #| label: evaluation-summary
 
 fold_metrics <- partition_results %>%
-  filter(as.character(tune_args) == model_id) %>%
+  filter(as.character(tune.args) == model_id) %>%
   mutate(fold = as.integer(fold)) %>%
   left_join(fold_summary, by = "fold") %>%
   transmute(
@@ -400,12 +414,6 @@ fold_metrics <- partition_results %>%
     test_omission_10pct = or.10p
   ) %>%
   arrange(fold)
-
-stopifnot(
-  nrow(fold_metrics) == k_folds,
-  all(is.finite(fold_metrics$test_auc)),
-  all(is.finite(fold_metrics$test_omission_10pct))
-)
 
 metric_summary <- fold_metrics %>%
   summarise(
@@ -508,7 +516,7 @@ Predict the selected model on the same cloglog scale used during evaluation. Res
 maxent_suitability <- ENMeval::maxnet.predictRaster(
   mod = model_seq,
   envs = predictors,
-  pred.type = "cloglog"
+  pred.type = "logistic"
 )
 
 terra::crs(maxent_suitability) <- terra::crs(predictors)

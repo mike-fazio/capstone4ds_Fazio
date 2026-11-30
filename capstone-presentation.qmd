@@ -88,15 +88,13 @@ execute:
 ## Oyster habitat modeling<br>in Pensacola Bay {.cover}
 
 <!--
-Presentation pacing: slides 1 to 12 total 12 minutes of planned speaking time.
-Slide 13 is for questions. Slide 14 is a reference slide.
-All visuals are existing project images. This source contains no executable cells.
-The notes identify the saved source files for empirical results.
-Render this QMD with Quarto revealjs, then use Print View / Save as PDF for a slide PDF.
+Sixteen slides. Slides 1-14 contain 12 minutes 25 seconds of planned speaking.
+Slide 15 is for questions. Slide 16 contains references.
+The source has no executable cells. Empirical values use the final saved outputs.
 -->
 
 ::: {.subtitle}
-Comparing Maximum Entropy modeling with a Habitat Suitability Index
+Water-quality-based MaxEnt modeling and comparison with a Habitat Suitability Index
 :::
 
 ::: {.author}
@@ -107,9 +105,9 @@ M.S. in Data Science, University of West Florida
 ::: {.notes}
 Time: 0:25. Cumulative: 0:25.
 
-This project asks whether a model fitted to mapped oyster locations can add useful information to an existing habitat planning approach. I will focus on the data science decisions: preparing spatial observations, testing predictions across geography, and comparing model outputs. Habitat suitability means the score a model assigns to how compatible a location's conditions are with oyster habitat.
+This project uses two MaxEnt models for different purposes. The first evaluates oyster-habitat associations using the environmental surfaces I created from Water Quality Portal observations. The second uses the supplied environmental rasters used for the HSI so the modeling approaches can be compared with the environmental data sources held more consistent. I will distinguish predictive evaluation from agreement between completed model surfaces.
 
-Sources: capstone.qmd author and affiliation; 5-report/_1-introduction.qmd, Study Objective.
+Sources: final saved WQP and shared-input ENMeval evaluations; Results outline rebuilt November 30, 2026. Model identities are verified against the predictor columns in me_model_eval.rds and comp_model_eval.rds.
 :::
 
 ## A spatial problem in restoration planning
@@ -119,172 +117,163 @@ Sources: capstone.qmd author and affiliation; 5-report/_1-introduction.qmd, Stud
 
 Oyster reefs provide habitat and support coastal ecosystems.
 
-Restoration planning needs to account for **conditions that vary across the estuary**.
+Restoration planning needs evidence about **conditions across the estuary**.
 
-This study covers portions of Pensacola, Escambia, East, and Blackwater Bays.
+The study includes portions of Pensacola, Escambia, East, and Blackwater Bays.
 
 ::: {.source}
 [@Geselbracht2024; @LaPeyre2021]
 :::
 :::
-
 ::: {.column width="59%"}
 ::: {.fig-tall}
-![](4-tables-and-figures/maps/study_area.png){fig-alt="Study boundary covering the modeled portions of the Pensacola Bay System."}
+![](4-tables-and-figures/maps/study_area.png){fig-alt="Study boundary within the Pensacola Bay System."}
 :::
 :::
 ::::
 
 ::: {.notes}
-Time: 0:50. Cumulative: 1:15.
+Time: 0:40. Cumulative: 1:05.
 
-An estuary is where freshwater and seawater mix, so conditions can change substantially over short distances. Oyster reefs are habitat formed by oysters, with ecological and economic value. The practical context is deciding which areas deserve closer investigation for restoration. The red boundary is the modeled domain, not every part of the broader bay system. This presentation examines model evidence rather than recommending a particular restoration site.
+An estuary contains gradients in salinity, temperature, oxygen, and other conditions that matter for oyster habitat. A model can help organize those conditions spatially, but site-level restoration decisions need additional evidence. The red boundary identifies the study domain. The study polygon covers about 337.78 square kilometers. The model prediction areas are smaller because their predictor coverage is incomplete.
 
-Sources: 5-report/_1-introduction.qmd and _2-methods.qmd; original study_area.png. The image retains its original basemap and labels.
+Sources: study_area.rds, study_area.png, project Introduction and Methods; La Peyre et al. 2021 and Geselbracht et al. 2024 for the existing project context.
 :::
 
-## Two approaches to habitat suitability
+## Two MaxEnt models with distinct roles
 
-::: {.model-table}
-| Habitat Suitability Index (HSI) | Maximum Entropy (MaxEnt) |
-|:--|:--|
-| Suitability scores assigned to environmental conditions | Relationships fitted between reef locations and environmental conditions |
-| Scores combined using chosen weights | Model complexity controlled through regularization |
-| Recreated, modified PPBEP model | Occurrence-based fitted model |
-:::
-
-**Study question:** Can MaxEnt provide a useful complement to the HSI?
-
-::: {.source}
-[@Geselbracht2024; @Phillips2006; @Elith2011]
-:::
-
-::: {.notes}
-Time: 1:00. Cumulative: 2:15.
-
-The HSI encodes suitability rules and weights based on ecological knowledge and the supplied methodology. MaxEnt fits relationships using the conditions at known reef locations compared with conditions available across the study area. Regularization penalizes complexity, a familiar idea in statistical learning. Both approaches produce spatial scores. PPBEP is the Pensacola and Perdido Bays Estuary Program. The comparator here is a recreated PPBEP modification of the earlier HSI, rather than an unchanged copy of the published map. The aim is to assess whether this additional approach contributes useful information, not to assume that it is superior.
-
-Sources: current Methods, Species Distribution Model and HSI vs MaxEnt Comparison; published model framework citations on the slide.
-:::
-
-## Preparing environmental observations
-
-:::: {.columns}
-::: {.column width="49%"}
-
-### 25,665 observations
-
-Across **174 monitoring sites** and five water-quality datasets.
-
-1. Check values and measurement units
-2. Apply the IQR outlier screen
-3. Retain May to October observations
-4. Average within station and year, then across years and 2 km bins
-
-:::
-::: {.column width="51%"}
-
-### Six final predictors
-
-- Salinity and dissolved oxygen
-- Water temperature and turbidity
-- Sediment and oyster recruitment
+| Model | Environmental inputs | Role |
+|:--|:--|:--|
+| **WQP MaxEnt** | Four WQP surfaces, sediment, recruitment | Evaluate habitat associations using the project's environmental data |
+| **Shared-input MaxEnt** | Seven supplied HSI environmental rasters | Compare approaches with shared environmental data sources |
+| Recreated HSI | Transformed inputs and specified weights | Provide the index surface for comparison |
 
 ::: {.small}
-Turbidity describes water cloudiness. Recruitment refers to young oysters joining the population.
-
-Chlorophyll-a was excluded because of limited spatial coverage.
+Both MaxEnt fits use the same **34 occurrence locations**, with **10,000 background points per fit**.
 :::
 
+::: {.source}
+[@Phillips2006; @Elith2011; @Kass2021]
+:::
+
+::: {.notes}
+Time: 1:00. Cumulative: 2:05.
+
+The first fit has six predictors: dissolved oxygen, salinity, sediment, turbidity, water temperature, and recruitment. Four water-quality surfaces come from the WQP workflow. The second has seven predictors from the supplied HSI rasters, adding chlorophyll-a and replacing the environmental surfaces with the provided versions. Both use the same occurrence coordinates and occurrence partitions, but their masks and background samples differ slightly.
+
+The recreated HSI transforms input values and combines them with specified weights, while MaxEnt fits associations between observed occurrences and background conditions. Sharing environmental sources improves the comparison. The current Methods and supplied guidance also document oyster-distribution information as an HSI component, absent from the seven MaxEnt predictors. Its inclusion in the final recreated HSI has not been confirmed, so this presentation does not claim complete equivalence of every component or a fully isolated algorithm experiment.
+
+Sources: me_model_eval.rds, comp_model_eval.rds, selected-models.csv, and the HSI Methods subsection. The supplied HSI water-quality period is May-October 2017-2023. The saved WQP records span 2005-2024.
+:::
+
+## Water-quality coverage
+
+:::: {.columns}
+::: {.column width="48%"}
+
+### 25,665 raw observations
+
+Across **174 station identifiers** and five parameters.
+
+### 11,946 retained observations
+
+**46.55%** of the raw records.
+
+::: {.small}
+291 parameter-bin records<br>
+286 finite means in 71 distinct bins
+:::
+:::
+::: {.column width="52%"}
+
+| Parameter | Usable bin means |
+|:--|--:|
+| Dissolved oxygen | 68 |
+| Salinity | 67 |
+| Turbidity | 58 |
+| Water temperature | 68 |
+| Chlorophyll-a | 25 |
+
+::: {.small}
+Sparse chlorophyll-a coverage led to its exclusion from **WQP MaxEnt**. It remains in the shared-input model.
+:::
 :::
 ::::
 
 ::: {.notes}
-Time: 1:05. Cumulative: 3:20.
+Time: 0:50. Cumulative: 2:55.
 
-The saved water-quality observations span 2005 to 2024. Processing retained 11,946 of the 25,665 observations. The aggregation order prevents stations or years with many records from directly dominating every later averaging stage. The 2 km bins are a spatial aggregation unit. Salinity is salt content, dissolved oxygen is oxygen in the water, and sediment describes the bottom material. Recruitment comes from a separate estimate rather than the WQP observations. Chlorophyll-a was considered but did not become a MaxEnt predictor because its spatial coverage was limited. The IQR screen removes statistically extreme values, which is a methodological limitation because an extreme value can still be ecologically real.
+The raw total pools parameter records, rather than unique sampling events. The 174 station identifiers overlap among parameters. After processing, 11,946 records remain, or 46.5458796 percent. The processed datasets contain 291 parameter-specific bin records, but five have nonfinite means, leaving 286 finite means across 71 distinct bin IDs. These counts represent different stages and must remain distinct.
 
-Sources: current Methods preprocessing; Results tbl-data-summary; six predictors in 3-scripts/4-model-eval.qmd. Counts use the table rather than the older chlorophyll-a prose count.
+The monitoring coverage is concentrated in Escambia and Pensacola Bays. Chlorophyll-a is especially sparse in the east, with 54 raw stations and 25 finite bin means. It was therefore excluded from the WQP environmental model. That exclusion does not apply to the supplied HSI raster used by the second MaxEnt model.
+
+Sources: report Table data-summary and monitoring-coverage figure; raw and processed RDS files; water-quality-coverage.csv. The older prose value of 1,845 chlorophyll-a records has been superseded by the verified 1,847.
 :::
 
-## Environmental surfaces respect coastal barriers
+## Environmental interpolation results
 
 :::: {.columns}
-::: {.column width="55%"}
+::: {.column width="56%"}
 ::: {.fig-tall}
-![](4-tables-and-figures/maps/Prediction_Rasters.png){fig-alt="Four existing interpolated surfaces showing dissolved oxygen, salinity, turbidity, and temperature."}
+![](4-tables-and-figures/maps/Prediction_Rasters.png){fig-alt="Four final WQP environmental surfaces showing dissolved oxygen, salinity, turbidity, and water temperature."}
 :::
 :::
-::: {.column width="45%"}
+::: {.column width="44%"}
 
-**Inverse path distance weighting** estimates conditions between sampled locations.
+### Final mean validation MAE
 
-Nearby observations influence predictions through **water paths around land barriers**.
-
-The final surfaces use a **100 m grid**.
+| Parameter | MAE |
+|:--|--:|
+| Dissolved oxygen | 0.431 mg/L |
+| Salinity | 2.490 ppt |
+| Turbidity | 0.745* |
+| Temperature | 0.988 degrees C |
 
 ::: {.small}
-The grid is finer than the underlying observational support.
+IPDW accounts for water paths around land.<br>
+The final grid uses 100 m cells.
 :::
 
 ::: {.source}
-[@Stachelek2015]
+*The saved summaries differ in their NTU/FTU labels.<br>
+[@IPDW_2023]
 :::
 :::
 ::::
 
 ::: {.notes}
-Time: 0:55. Cumulative: 4:15.
+Time: 0:45. Cumulative: 3:40.
 
-Ordinary distance-based interpolation can treat points separated by land as close neighbors. In this estuary, water paths can be more meaningful. IPDW estimates conditions using those paths. The four maps show the environmental gradients supplied to the habitat model. Each panel has its own units and scale, so yellow does not mean the same quantity in every panel. Sensitivity analysis tested 36 power/range combinations using repeated spatial validation. The chosen water-quality settings were power 0.25 and nominal range 10 km. A 100 m output cell does not mean that independent measurements exist every 100 m. Recruitment and sediment complete the six-layer predictor set but are not displayed in these four panels.
+IPDW follows water paths around land barriers. The displayed errors are repeated spatial-validation means at power 0.25 and range 10 kilometers. These settings did not minimize MAE for every parameter. Coverage is 100 percent for oxygen, salinity, and temperature. Turbidity has 58 usable pairs among 61 rows; three observed means are nonfinite.
 
-Sources: 3-scripts/3-environmental-rasters.qmd; saved Prediction_Rasters.png; Results IPDW summaries. No interpolation was rerun for this deck.
+The 100 m grid is finer than the observational support. The existing source summaries disagree on turbidity units, so that unit remains unresolved. Recruitment is a separate input based on ten source sites.
+
+Sources: final report IPDW validation table; sensitivity_test_*.rds and stats_*.rds; prediction_summary_stats.csv; ipdw-validation-audit.csv; existing Prediction_Rasters.png. No interpolation was rerun for the presentation.
 :::
 
-## Reef locations and background samples
-
-::: {.fig-wide}
-![](4-tables-and-figures/maps/occurrence_comparison.png){fig-alt="Original mapped reef locations compared with thinned presences and sampled background locations."}
-:::
-
-**443 mapped records** reduced to **34 modeled presences**, with **10,000 background points**.
-
-::: {.small}
-Background points represent available conditions. Their oyster absence is unknown.
-:::
-
-::: {.notes}
-Time: 0:55. Cumulative: 5:10.
-
-The original mapped reef locations cluster in parts of the system. One-kilometer thinning retained 35 points, and one point lacked complete predictor values, leaving 34 for modeling. Raster-cell deduplication did not remove any further points. The gray background sample describes available environmental conditions across complete predictor coverage. It is not a set of confirmed absences. This distinction matters for interpreting AUC and for understanding why the scores should be presented as relative suitability.
-
-Sources: saved occurrence_comparison.png; current Results occurrence section; maxent_cross_validation_metrics.csv totals. The existing figure shows 443 original records and 34 final presences with 10,000 background points.
-:::
-
-## Testing prediction across geographic regions
+## Occurrences and spatial evaluation
 
 :::: {.columns}
-::: {.column width="49%"}
+::: {.column width="64%"}
+::: {.fig-pair}
+![](4-tables-and-figures/maps/occurrence_comparison.png){fig-alt="Original mapped oyster occurrences and the retained occurrence/background sample."}
+:::
+:::
+::: {.column width="36%"}
+
+### 443 mapped records
+
+35 after spatial thinning<br>
+**34 with complete predictors**
 
 ### Four spatial partitions
 
-Train on three geographic groups and test on the withheld group.
+9, 8, 9, and 8 test occurrences.
 
-Repeat until each group has served as the test set.
-
-This evaluates prediction across withheld areas.
-
+::: {.small}
+24 settings per MaxEnt fit.<br>
+The same partitions guide tuning and reported validation.
 :::
-::: {.column width="51%"}
-
-### 24 model configurations
-
-Vary response shapes and the penalty for complexity.
-
-Select the lowest average omission rate, using the Boyce Index to break ties.
-
-**The same partitions guide tuning and reported validation.**
-
 :::
 ::::
 
@@ -293,17 +282,19 @@ Select the lowest average omission rate, using the Boyce Index to break ties.
 :::
 
 ::: {.notes}
-Time: 1:05. Cumulative: 6:15.
+Time: 0:55. Cumulative: 4:35.
 
-Nearby points can share very similar conditions. Random splitting can therefore give an optimistic impression of prediction at new locations. ENMeval divides this dataset into four geographic partitions and evaluates each candidate across those partitions. The grid contains four feature-class combinations and six regularization multipliers. Features control the possible response shapes and regularization discourages complexity. The selected model uses linear, quadratic, and hinge features with multiplier 0.5. Omission is the fraction of withheld presences falling below a cutoff derived from training presences. The Continuous Boyce Index evaluates presence ranking and breaks ties. This is internal spatial evaluation, because the same folds were used to select the settings.
+The processed occurrence dataset contains 443 mapped reef records. Thinning removes 408, leaving 35, and one additional point lacks predictor coverage. Both final fits retain the same 34 coordinates. Background points represent available environmental conditions, with oyster absence unknown. Each model has 10,000 background points.
 
-Sources: current model notebook and maxent_selected_settings.csv; four spatial folds differ from the five-fold validation used for IPDW interpolation.
+ENMeval's geographic block method creates four partitions, with nine, eight, nine, and eight occurrences. Each candidate is evaluated by training on three and withholding the fourth. There are four feature-class combinations and six regularization multipliers, producing 24 candidate settings per fit. Selection uses the lowest mean 10 percent omission, with validation CBI breaking ties. These are internal spatial evaluations because the same folds guide selection and reporting. The WQP and shared-input background allocations differ, although the occurrence partitions match.
+
+Sources: processed occurrence RDS; both saved ENMevaluation objects; selected-model-folds.csv; current notebooks; original occurrence_comparison.png.
 :::
 
-## Performance varied across regions
+## WQP MaxEnt spatial validation
 
 :::: {.columns}
-::: {.column width="40%"}
+::: {.column width="36%"}
 
 ::: {.big}
 0.703
@@ -313,177 +304,262 @@ Mean validation AUC<br>
 SD **0.136**
 
 ::: {.small}
-AUC summarizes ranking of held-out reef locations relative to background.
+**LQH features, regularization 0.5**<br>
+14 nonzero coefficients
 
-It is not a percentage accuracy score.
+Mean omission **11.46%**<br>
+Mean validation CBI **0.289**
 :::
-
 :::
-::: {.column width="60%"}
+::: {.column width="64%"}
 
-| Test region | Reef locations | AUC | Omission |
+| Test partition | AUC | Omission | CBI |
 |:--|--:|--:|--:|
-| 1 | 9 | 0.843 | 11.1% |
-| 2 | 8 | 0.582 | 0.0% |
-| 3 | 9 | 0.590 | 22.2% |
-| 4 | 8 | 0.796 | 12.5% |
+| 1 | 0.843 | 11.11% | 0.288 |
+| 2 | 0.582 | 0.00% | 0.122 |
+| 3 | 0.590 | 22.22% | -0.020 |
+| 4 | 0.796 | 12.50% | 0.766 |
 
 ::: {.small}
-Mean omission **11.46%**<br>
-Mean Continuous Boyce Index **0.093**
-
-Small test sets and variable scores limit confidence.
+Performance varies across regions, with only eight or nine occurrences in each test partition.
 :::
-
 :::
 ::::
 
 ::: {.notes}
-Time: 1:10. Cumulative: 7:25.
+Time: 1:05. Cumulative: 5:40.
 
-AUC describes how the model ranks held-out reef conditions relative to the background conditions in each test region. The mean is 0.703, but the fold values range from about 0.58 to 0.84. Only eight or nine reef locations are withheld in each fold, so one omission changes that fold's estimate substantially. Mean omission is 11.46%, with SD 9.10 percentage points. The mean Continuous Boyce Index is 0.093 with SD 0.525, which gives little evidence of consistently useful presence ranking across all regions. Together these results call for restraint. They do not establish uniformly strong prediction or independent external validation.
+The WQP model selects linear, quadratic, and hinge features with regularization 0.5. Its mean validation AUC is 0.7029550, SD 0.1360014. AUC describes ranking of held-out occurrence conditions relative to background conditions. It should not be interpreted as percent accuracy. Full-data training AUC is 0.8624309 and is separate from the held-out mean.
 
-Sources: 4-tables-and-figures/tables/maxent_cross_validation_metrics.csv, maxent_cross_validation_summary.csv, and maxent_selected_settings.csv. All displayed values are rounded from those saved tables.
+Mean 10 percent omission is 11.4583 percent, SD 9.0987 percentage points. Mean CBI is 0.289, SD 0.3420039. The current CBI replaces the older 0.093 value in the previous deck. Partition 3 has a slightly negative CBI and the highest omission, while partition 4 has the strongest CBI. With eight or nine test occurrences, individual records have substantial influence on fold estimates. The selected model has 14 coefficients and is not the minimum-AICc candidate.
+
+Sources: maxent_selected_settings.csv, maxent_cross_validation_metrics.csv, me_model_eval.rds; audited selected-models.csv and selected-model-folds.csv. All displayed numbers are rounded from the final saved outputs.
 :::
 
-## Predicted relative habitat suitability
+## WQP MaxEnt and null models
+
+![](4-tables-and-figures/figs/results-2026-11-30/wqp-null-comparison.png){height=400 fig-alt="Null distributions of omission and CBI across 100 iterations, with red lines marking the empirical WQP model."}
+
+::: {.small}
+
+| Metric | Empirical | Null mean | One-sided p |
+|:--|--:|--:|--:|
+| Validation AUC | 0.703 | 0.532 | 0.000344 |
+| 10% omission | 11.46% | 32.15% | 0.0434 |
+| Validation CBI | 0.289 | 0.167 | 0.2156 |
+
+:::
+
+::: {.notes}
+Time: 0:55. Cumulative: 6:35.
+
+The saved null evaluation contains 100 simulations for the WQP LQH/0.5 model. All have finite validation CBI values. The red lines mark the empirical model. Lower omission and higher CBI are the favorable directions.
+
+Empirical mean validation AUC is 0.7029550, versus null mean 0.5323199, with p 0.0003435823. Mean omission is 0.1145833 versus null mean 0.3214931, p 0.0434072. Mean CBI is 0.289 versus 0.1674375, p 0.2155883. Thus AUC and omission meet the saved 0.05 threshold, while CBI does not. These are metric-specific, one-sided normal-approximation p-values computed from z scores by ENMeval, not exceedance-count probabilities from only 100 draws. They concern this internally evaluated WQP model. No corresponding saved null comparison was found for the shared-input fit.
+
+Sources: maxent_null_model.rds, wqp-null-summary.csv, wqp-null-iterations.csv, and verified installed ENMnulls implementation. The figure was drawn from those saved null results without rerunning simulations.
+:::
+
+## WQP MaxEnt predicted suitability
 
 :::: {.columns}
-::: {.column width="67%"}
+::: {.column width="66%"}
 ::: {.fig-tall}
-![](4-tables-and-figures/maps/Suitability_Map.png){fig-alt="Existing continuous MaxEnt relative-suitability map, with higher scores toward eastern East Bay and lower scores in much of southwestern Pensacola Bay."}
+![](4-tables-and-figures/figs/results-2026-11-30/wqp-suitability.png){fig-alt="Current WQP MaxEnt relative-suitability map with higher scores toward eastern East Bay."}
 :::
 :::
-::: {.column width="33%"}
+::: {.column width="34%"}
 
 ### 324.55 km²
 
-Area with complete predictor coverage.
-
-Higher scores indicate greater **relative suitability under the fitted model**.
+32,455 cells with predictions.
 
 ::: {.small}
-The scores do not establish restoration success or calibrated occurrence probabilities.
+Mean score **0.236**<br>
+Median **0.171**<br>
+Range effectively **0 to 0.987**
+
+**53.01%** of cells score below 0.20.
 :::
 
-::: {.source}
-[@Elith2011]
+Higher scores represent greater relative suitability under this fitted model.
+:::
+::::
+
+::: {.notes}
+Time: 0:50. Cumulative: 7:25.
+
+The WQP prediction domain contains 32,455 finite cells, or 324.55 square kilometers. Its mean score is 0.236 and median 0.171. Just over half the cells, 53.01 percent, score below 0.20. Only 70 cells reach the highest 0.80-1.00 interval.
+
+Higher scores occur toward eastern East Bay, with lower scores over much of southwestern Pensacola Bay and upper bay areas. These are broad visual patterns. The saved TIFF matches logistic predictions from the selected model. Interpret scores as relative suitability, without claiming calibrated occurrence probabilities or restoration success. The notebook response curves use a different, cloglog output scale.
+
+Sources: maxent_suitability.tif, selected saved maxnet model, suitability-summary.csv, full-domain-class-counts.csv, and the newly generated WQP map. [@Elith2011]
+:::
+
+## Shared-input MaxEnt spatial validation
+
+:::: {.columns}
+::: {.column width="36%"}
+
+::: {.big}
+0.619
+:::
+
+Mean validation AUC<br>
+SD **0.109**
+
+::: {.small}
+**Linear features, regularization 3**<br>
+6 nonzero coefficients
+
+Mean omission **40.97%**<br>
+Mean validation CBI **0.415**
+:::
+:::
+::: {.column width="64%"}
+
+| Test partition | AUC | Omission | CBI |
+|:--|--:|--:|--:|
+| 1 | 0.690 | 0.00% | 0.742 |
+| 2 | 0.460 | 62.50% | -0.005 |
+| 3 | 0.638 | 88.89% | 0.045 |
+| 4 | 0.687 | 12.50% | 0.877 |
+
+::: {.small}
+High omission in partitions 2 and 3 indicates substantial variation in transfer across regions.
 :::
 :::
 ::::
 
 ::: {.notes}
-Time: 0:55. Cumulative: 8:20.
+Time: 1:05. Cumulative: 8:30.
 
-The saved map places relatively higher scores toward eastern East Bay and lower scores in much of southwestern Pensacola Bay and the upper bays. These are broad visual patterns, not bay-level statistical comparisons. The prediction domain contains 32,455 finite 100 m cells, or 324.55 square kilometers. The saved raster was previously checked against the saved maxnet model and matches logistic output. Interpret the numbers as relative suitability. They are not calibrated probabilities of presence, oyster abundance, or successful restoration. Areas without predictor coverage are outside the prediction domain.
+The shared-input fit selects linear features with regularization 3 and six coefficients. Mean validation AUC is 0.619, SD 0.109. Mean omission is 40.97 percent, SD 41.83 percentage points. Mean CBI is 0.415, SD 0.460.
 
-Sources: saved Suitability_Map.png; maxent_suitability.tif; current Results saved-raster summary. The presentation uses existing saved outputs without running the current model script.
+Regional variation matters. Partition 2 has AUC below 0.5 and omits five of eight occurrences. Partition 3 omits eight of nine. The selected model wins under the saved lowest-omission, highest-CBI tie-break rule, rather than the highest AUC overall.
+
+This fit uses different environmental inputs and a slightly different background domain from WQP MaxEnt. Their mean scores do not constitute a formal test of superiority. The shared-input fit retains no nonzero oxygen coefficient, although oxygen was available as a predictor.
+
+Sources: comp_model_eval.rds; selected-models.csv and selected-model-folds.csv. The saved comp_me_suitability.tif matches logistic predictions from the selected L/3 model to floating-point precision.
 :::
 
-## Comparing the model maps
-
-:::: {.columns}
-::: {.column width="50%"}
-
-### Recreated PPBEP HSI
+## HSI and shared-input MaxEnt maps
 
 ::: {.fig-pair}
-![](4-tables-and-figures/maps/habitat-suitability-classified-hsi.png){fig-alt="Existing five-class HSI map."}
+![](4-tables-and-figures/figs/results-2026-11-30/shared-suitability-maps.png){fig-alt="HSI and shared-input MaxEnt maps displayed on identical cells and a common zero-to-one color scale."}
 :::
-:::
-::: {.column width="50%"}
-
-### MaxEnt
-
-::: {.fig-pair}
-![](4-tables-and-figures/maps/habitat-suitability-classified-me.png){fig-alt="Existing five-class MaxEnt map."}
-:::
-:::
-::::
 
 ::: {.small}
-Five equal numeric intervals on both maps. Red indicates a lower class and green a higher class.
+**314.60 km²** with values from both models.<br>
+Mean score on these cells: **HSI 0.388**, **MaxEnt 0.336**.
 :::
 
 ::: {.notes}
-Time: 1:00. Cumulative: 9:20.
+Time: 0:50. Cumulative: 9:20.
 
-The two maps use the same five numerical intervals from zero to one, making their different spatial patterns visible. However, equal numbers do not establish equivalent biological meaning. The HSI uses transformed scores and weights, while MaxEnt learns associations from mapped occurrences and background. The HSI also uses supplied environmental observations from 2017 to 2023, compared with the longer-period MaxEnt environmental inputs. It includes chlorophyll-a and oyster-distribution information. These are comparisons of completed model surfaces with different inputs as well as different modeling approaches.
+This comparison uses the second MaxEnt model, trained with the supplied HSI environmental rasters. The full MaxEnt prediction domain is 31,708 cells or 317.08 square kilometers, with scores from 0.0260026 to 0.7800173. The intersection with the aligned HSI is 31,460 cells or 314.60 square kilometers. Both panels here display exactly that intersection.
 
-Sources: existing habitat-suitability-classified-hsi.png and habitat-suitability-classified-me.png; current Methods HSI subsection; 3-scripts/5-hsi-comparison.qmd. Five comparison intervals differ from the six intervals in Suitability_Map_Classified.png, which is not used here.
+On the paired cells, HSI has mean 0.3876856, SD 0.1561164, and median 0.3913379. MaxEnt has mean 0.3357545, SD 0.2027696, and median 0.3538461. A common zero-to-one scale makes spatial differences visible, while the scores retain different meanings under each approach. The HSI is a weighted transformation of inputs and MaxEnt is an occurrence-background fit. Neither surface supplies independent biological ground truth for the other.
+
+Sources: normalized_suitability.tif aligned to comp_me_suitability.tif using the current comparison notebook's bilinear transformation; shared-domain-distributions.csv; hsi-shared-maxent-agreement.csv. Older WQP-versus-HSI maps are not used for this figure.
 :::
 
-## Model agreement was limited
+## Distributions and class agreement
+
+![](4-tables-and-figures/figs/results-2026-11-30/shared-histograms.png){height=390 fig-alt="HSI and shared-input MaxEnt histograms using the same paired cells, common bins, and shared axes."}
+
+| Same class | Within one class | Spearman rho |
+|--:|--:|--:|
+| **36.31%** | **81.69%** | **0.416** |
+
+::: {.small}
+31,460 paired cells. Five equal intervals from 0 to 1.<br>
+Within-one agreement includes exact class matches.
+:::
+
+::: {.notes}
+Time: 1:05. Cumulative: 10:25.
+
+The histograms use the same 31,460 cells with fixed 0.05 bins and identical axes. HSI places about 80.68 percent of these cells in the 0.20-0.60 intervals, while the shared-input MaxEnt assigns more cells to the lowest interval. The low-class fractions are 12.15 percent for HSI and 32.64 percent for MaxEnt. HSI has 701 cells in the 0.80-1.00 class; MaxEnt has none, consistent with its maximum below 0.80.
+
+There are 11,424 exact class matches, or 36.3128 percent. Within-one matches, including exact matches, total 25,701, or 81.6942 percent. Spearman rho is 0.4160033 and summarizes continuous rank association. These agreement statistics describe consistency between model surfaces. They do not measure restoration success or prediction accuracy against field observations.
+
+Sources: shared-domain-class-counts.csv, hsi-shared-maxent-class-cross-tab.csv, hsi-shared-maxent-agreement.csv, and shared-histograms.png. The old 27.54 percent, 73.38 percent, and rho 0.273 were from the earlier WQP-versus-HSI comparison and are superseded here.
+:::
+
+## Spatial differences between approaches
 
 :::: {.columns}
-::: {.column width="53%"}
+::: {.column width="43%"}
 
-| Comparison | Result |
+| Cell-level result | Paired area |
 |:--|--:|
-| Same suitability class | **27.54%** |
-| Within one class, including matches | **73.38%** |
-| Continuous rank correlation | **0.273** |
+| Higher HSI class | **38.31%** |
+| Same class | **36.31%** |
+| Higher MaxEnt class | **25.38%** |
 
 ::: {.small}
-**317.74 km²** with values from both models.
+The map shows **HSI class minus MaxEnt class**.
 
-The map shows HSI class minus MaxEnt class.<br>
-Orange favors MaxEnt. Purple favors HSI.
+Purple indicates higher HSI class.<br>
+Orange indicates higher MaxEnt class.
 :::
-
 :::
-::: {.column width="47%"}
+::: {.column width="57%"}
 ::: {.fig-tall}
-![](4-tables-and-figures/maps/habitat-favorabilty-comparison.png){fig-alt="Existing class-difference map with orange where MaxEnt has a higher class and purple where HSI has a higher class."}
+![](4-tables-and-figures/figs/results-2026-11-30/shared-class-differences.png){fig-alt="Class difference map, with higher HSI classes in purple and higher MaxEnt classes in orange."}
 :::
 :::
 ::::
 
 ::: {.notes}
-Time: 1:00. Cumulative: 10:20.
+Time: 0:50. Cumulative: 11:15.
 
-The shared area contains 31,774 cells, fewer than the full MaxEnt domain because both models must have values. About 28% of these cells fall in the same class. About 73% are no more than one class apart, including those exact matches. Spearman rho of 0.273 indicates limited positive correspondence in the continuous ranking of cells. On the difference map, orange identifies cells with higher MaxEnt class and purple higher HSI class. A zero difference means the same class, not identical continuous predictions. Neither surface is ground truth, so this is an agreement map rather than a map of prediction error.
+The map subtracts shared-input MaxEnt class from HSI class. Purple areas have a higher HSI class, orange areas a higher MaxEnt class, and white areas the same class. Equality means the same interval rather than identical continuous scores.
 
-Sources: saved habitat-favorabilty-comparison.png; current Results comparison outline; comparison calculations reproduced from 3-scripts/5-hsi-comparison.qmd with the current saved TIFFs. Exact matches 8,750, within-one matches 23,315, denominator 31,774. The source map file name retains its existing spelling.
+HSI assigns a higher class to 12,051 cells, 38.3058 percent. MaxEnt assigns a higher class to 7,985 cells, 25.3814 percent. Together with exact matches these account for every paired cell. HSI classes are higher over much of southwestern Pensacola Bay and parts of central East Bay. MaxEnt classes are higher in parts of central/lower Escambia Bay and toward the eastern end of East Bay. These are broad visual descriptions. No bay-specific percentage table was calculated.
+
+Sources: hsi-shared-maxent-agreement.csv, class cross-tabulation, and the regenerated shared-class-differences.png. The sign is classified HSI minus classified MaxEnt, distinct from a continuous-score difference or model error against observations.
 :::
 
-## What the comparison adds
+## Interpretation and next steps
 
-**MaxEnt provides another view of potential habitat, with clear limits.**
+**The two MaxEnt models serve different purposes.**
 
-- Spatial validation reveals uneven performance across regions
-- Different inputs and time periods complicate the comparison
-- Agreement and disagreement can guide further field assessment
+- WQP MaxEnt evaluates associations using the project's environmental estimates
+- Shared environmental inputs make the HSI comparison more consistent
+- Spatial evaluation reveals substantial variation among regions
+- The completed maps retain different distributions and spatial rankings
 
-Independent observations and better input coverage are the next steps before site-level recommendations.
+Independent field observations and better input coverage are needed before site-level restoration recommendations.
 
 ::: {.source}
 Interpretation of this study's results, informed by [@LaPeyre2021; @Roberts2017].
 :::
 
 ::: {.notes}
-Time: 1:40. Cumulative: 12:00.
+Time: 1:10. Cumulative: 12:25.
 
-For a data science audience, the main lesson is that the workflow and the evaluation design matter as much as the choice of algorithm. This project documents a path from observations to environmental surfaces, then to a spatial model and a comparison with a planning index. Geographic validation shows why a single mean score can conceal differences among test regions.
+The WQP model evaluates the project's environmental estimates. Its mean validation AUC is 0.703, with substantial geographic variation. The null comparison gives stronger evidence for AUC and omission than for CBI. The second fit shares environmental raster sources with the HSI, but its high regional omission limits predictive confidence.
 
-The comparison does not isolate the effect of the algorithm because the models use different inputs and observation periods. The HSI includes oyster-distribution information, so it is not independent biological ground truth for MaxEnt. Other limitations include only 34 modeled presences, uneven monitoring coverage, environmental averages that conceal short-duration extremes, and recruitment estimates from only ten source sites. The 100 m grid also has finer resolution than the observational support.
+Common environmental sources still produce different maps under an index and an occurrence-background model. Exact class agreement is 36.31 percent and rank correlation is 0.416. These describe model consistency, while independent field observations are needed to test ecological predictions.
 
-The practical contribution is a complementary screening perspective and a way to identify locations or assumptions worth investigating. The next priority is independent field evidence, together with better environmental and recruitment coverage. Future sensitivity checks could examine thinning, interpolation, and class boundaries. Those are next steps, not analyses completed here.
+Both MaxEnt fits use only 34 occurrences and the same folds for tuning and evaluation. Other limits include uneven monitoring, averaged conditions, and sparse recruitment data. The HSI documentation also lists oyster-distribution information, whose final inclusion needs confirmation before claiming complete input equivalence. Further field validation is the next step before site-level restoration recommendations.
 
-Sources: project results and recorded limitations; La Peyre et al. on oyster model data needs; Roberts et al. on structured validation. No claim of comparative restoration success or universal model superiority is made.
+Sources: final saved evaluations, null results, current comparison outputs, coverage and interpolation summaries; La Peyre et al. and Roberts et al. for the existing methodological context.
 :::
 
 ## Questions
 
 ::: {.lead}
-Where do spatial models help decision-making, and what evidence is needed before acting on their predictions?
+What additional field evidence would be most useful for testing these habitat predictions?
 :::
 
 M. V. Fazio<br>
 University of West Florida
 
 ::: {.notes}
-The planned talk ends at 12 minutes. Use the remaining time within the 15-minute limit for questions. The following reference slide is available for follow-up and has no planned speaking time.
+The planned talk ends at 12 minutes 25 seconds. The remaining 2 minutes 35 seconds within the 15-minute limit are available for questions. The reference slide is available for follow-up and has no planned speaking time.
 :::
 
 ## References {.references}
@@ -492,5 +568,5 @@ The planned talk ends at 12 minutes. Use the remaining time within the 15-minute
 :::
 
 ::: {.notes}
-Project-specific values and assets are documented in the notes on each slide. Literature references support the ecological context and methodological interpretation. The original report, scripts, data, images, and bibliography remain the underlying source material.
+Project-specific values, source tables, and figure provenance appear in the notes on each slide. Literature citations support the ecological context and methodological interpretation. The presentation source has no executable analysis cells.
 :::

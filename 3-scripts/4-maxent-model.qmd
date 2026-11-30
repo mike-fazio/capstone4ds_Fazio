@@ -225,25 +225,6 @@ ENMeval's block method divides occurrences into four geographic groups using nor
 ```{r}
 #| label: spatial-partitions
 
-# partition_groups <- blockCV::cv_spatial(
-#         x = pb,
-#         column = "pb",
-#         r = complete_mask,
-#         k = 5,
-#         size = 5000,
-#         selection = "random",
-#         presence_bg = TRUE,
-#         seed = 42,
-#         plot = FALSE
-# )
-
-# fold_ids <- partition_groups$folds_ids
-
-# user_groups <- list(
-#   occs.grp = partition_groups$folds_ids[pb$pb == 1L],
-#   bg.grp = partition_groups$folds_ids[pb$pb == 0L]
-# )
-
 partition_groups <- ENMeval::get.block(
   occs = occ_xy,
   bg = bg_xy,
@@ -377,7 +358,7 @@ response_plots <- lapply(curve_vars, function(variable) {
 response_plots_fig <- patchwork::wrap_plots(response_plots, ncol = 3)
 
 ggplot2::ggsave(
-  filename = file.path(figure_directory, "response_plots.png"),
+  filename = file.path(figure_directory, "me_response_plots.png"),
   plot = response_plots_fig,
   width = 12,
   height = 7,

@@ -1,0 +1,6 @@
+"parameter","raw_records","raw_stations","retained_observations","summed_station_groups","bin_records","finite_bin_means","removed_outliers","processed_total_records","first_date","last_date"
+"Chlorophyll-a",1847,54,666,48,27,25,88,754,"2005-01-11","2024-11-18"
+"Dissolved oxygen",6261,169,3010,145,68,68,62,3072,"2005-01-04","2024-12-18"
+"Salinity",6994,159,3400,135,67,67,1,3401,"2005-01-04","2024-12-18"
+"Turbidity",3402,146,1429,122,61,58,134,1563,"2005-01-04","2024-12-18"
+"Water temperature",7161,169,3441,145,68,68,1,3442,"2005-01-04","2024-12-18"

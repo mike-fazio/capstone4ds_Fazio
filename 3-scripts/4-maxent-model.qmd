@@ -43,7 +43,7 @@ Keep cells with finite values for every predictor. Sediment is converted to a ca
 #| label: environmental-predictors
 
 predictor_files <- c(
-  #Depth = "rast_depth.tif",
+ #Depth = "rast_depth.tif",
   Dissolved.Oxygen = "rast_do.tif",
   Salinity = "rast_sal.tif",
   Sediment = "rast_sed.tif",
@@ -170,10 +170,6 @@ cat("Background points:", nrow(bg_xy), "\n")
 
 n_occ <- nrow(occ_xy)
 n_bg <- nrow(bg_xy)
-
-if (n_occ < 2L * k_folds || n_bg < n_background) {
-  stop("Too few valid occurrences or complete background cells. Review the inputs.")
-}
 
 pb_data <- bind_rows(
   mutate(occ_xy, pb = 1L),
@@ -530,31 +526,30 @@ names(maxent_suitability) <- "oyster_suitability"
 ```{r}
 # run null sim with 100 iterations for reasonable null dist
 
-null_model <- ENMeval::ENMnulls(eval_models, list(fc = "LQH", rm = 3), no.iter = 100)
+null_model <- ENMeval::ENMnulls(eval_models, list(fc = "LQH", rm = 0.5), no.iter = 100)
+
+null.results(null_model)
+
+null_plot <- null_model
+
+null_plot@null.results <- null_plot@null.results %>%
+  dplyr::filter(!is.na(cbi.val.avg))
 
 
-```
-
-
-```{r}
-#| label: final-model-equation
-
-b <- model_seq$betas
-intercept <- model_seq$alpha + model_seq$entropy
-
-equation <- paste0(
-  "eta = ", signif(intercept, 6), " ",
-  paste(
-    sprintf("%+.6g * [%s]", b, names(b)),
-    collapse = " "
-  )
+null_histogram <- ENMeval::evalplot.nulls(
+  null_plot,
+  stats = c("or.10p", "cbi.val"),
+  plot.type = "histogram"
 )
 
-cat(
-  equation,
-  "\nSuitability = 1 / (1 + exp(-eta))\n"
+ggplot2::ggsave(
+  filename = file.path(figure_directory, "null_histogram.png"),
+  plot = null_histogram,
+  width = 8,
+  height = 8,
+  units = "in",
+  dpi = 300
 )
-
 
 ```
 
@@ -574,6 +569,11 @@ for (directory in c(
 saveRDS(
   final_model,
   file.path(model_directory, "maxent_final_model.rds")
+)
+
+saveRDS(
+  null_model,
+  file.path(model_directory, "maxent_null_model.rds")
 )
 
 terra::writeRaster(
@@ -609,13 +609,10 @@ readr::write_csv(
 )
 
 tmap::tmap_save(
-  p_map,
+  maxent_suitability,
   file.path(map_directory, "Suitability_Map.png")
 )
-tmap::tmap_save(
-  p_map_classified,
-  file.path(map_directory, "Suitability_Map_Classified.png")
-)
+
 ```
 
 # Workflow summary

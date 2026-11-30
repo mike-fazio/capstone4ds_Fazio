@@ -1,53 +1,571 @@
-```{r} 
-#| label: set-up
-library(tidyverse)
-library(sf)
-library(terra)
-library(ipdw)
-library(knitr)
+# Setup
 
-## Load packages and functions from setup script
-source(here::here("3-scripts", "1-functions.r"))
-
-trg_crs <- "EPSG:6440" # NAD 83 Florida State Plane North 
-
-data_dir <- here::here("2-data","processed")
-rast_dir <- here::here("2-data","rasters")
-table_dir <- here::here("4-tables-and-figures", "tables")
-hsm_dir <- here::here("2-data", "hsm")
-map_dir <- here::here("4-tables-and-figures", "maps")
-
-study_area <- readRDS(file.path(data_dir, "study_area.rds")) %>%
-  st_transform(trg_crs)
-
-study_extent <- study_area %>%
-  st_bbox() %>%
-  st_as_sfc() %>%
-  st_buffer(1000)
-
-mask <- rast(file.path(rast_dir, "complete_mask.tif")) 
-
-# Load Suitability 
-
-sdm <- rast(file.path(rast_dir, "maxent_suitability.tif")) 
-hsi <- rast(file.path(hsm_dir, "normalized_suitability.tif"))
-
-sdm <- project(sdm, mask)
-hsi <- project(hsi, mask)
-
-# 2. Align extent, resolution, and row/column counts to shared_mask
-sdm_aligned <- resample(sdm, mask, method = "bilinear")
-hsi_aligned <- resample(hsi, mask, method = "bilinear")
-
-# 3. Mask using the aligned rasters
-hsi_compare <- mask(hsi_aligned, mask)
-maxent_compare <- mask(sdm_aligned, mask)
-```
-
-# 1. Classify rasters into 5 comparable classes
+Fit and tune Eastern oyster MaxEnt models with ENMeval and maxnet. Use ENMeval's native spatial block partitions, then map the selected model on the cloglog scale. The final section saves the model, tables, raster, and suitability maps when this workflow is run.
 
 ```{r}
+#| label: model-setup
+
+library(ENMeval)
+library(terra)
+library(sf)
+library(maxnet)
+library(ggplot2)
+library(tmap)
+library(tidyverse)
+library(ecospat)
+
+#here::i_am("3-scripts/5-model-eval.qmd")
+set.seed(42)
+
+raster_directory <- here::here("2-data", "rasters")
+model_directory <- here::here("2-data", "models")
+table_directory <- here::here("4-tables-and-figures", "tables")
+map_directory <- here::here("4-tables-and-figures", "maps")
+figure_directory <- here::here("4-tables-and-figures", "figs")
+hsm_directory <- here::here("2-data", "hsm")
+
+tune_settings <- list(
+  fc = c("L", "LQ", "LQH", "LQHP"),
+  rm = c(0.5, 1, 1.5, 2, 3, 4)
+)
+
+n_background <- 10000L
+
+k_folds <- 4L
+block_orientation <- "lat_lon"
+prediction_type <- "logistic"
+
+```
+
+## Environmental predictors
+
+Keep cells within the study area with finite values for every predictor. Recode sediment scores as mud, muddy sand, and sand before preparing model points.
+
+```{r}
+#| label: environmental-predictors
+
+grid_template <- terra::rast(file.path(raster_directory, "complete_mask.tif"))
+
+study_area <- readRDS(here::here("2-data", "processed", "study_area.rds")) %>%
+  sf::st_transform(terra::crs(grid_template))
+
+study_mask <- terra::mask(
+  grid_template,
+  terra::vect(study_area),
+  touches = FALSE
+)
+
+read_hsm <- function(filename) {
+  x <- terra::rast(file.path(hsm_directory, filename))
+  # Remove the finite missing-data marker before interpolation.
+  x[x == 1528169899229184] <- NA
+  x %>%
+    terra::project(grid_template, method = "bilinear") %>%
+    terra::mask(study_mask)
+}
+
+hsm_grid <- read_hsm("normalized_suitability.tif")
+turb <- read_hsm("hsm_turbidity")
+do <- read_hsm("hsm_do")
+sal <- read_hsm("hsm_salinity")
+temp <- read_hsm("hsm_wTemp")
+recruit <- read_hsm("hsm_recruit")
+chla <- read_hsm("hsm_chla")
+
+# Preserve the three specified scores; other source values remain NA.
+sediment_key <- data.frame(
+  ID = 1:3,
+  Sediment = c("mud", "muddy sand", "sand")
+)
+0822
+sediment_ranges <- rbind(
+  c(0, 0.125, 1),
+  c(0.125, 0.375, 2),
+  c(0.375, 0.50, 3)
+)
+
+sed <- terra::rast(file.path(hsm_directory, "hsm_sediment")) %>%
+  terra::classify(
+    sediment_ranges,
+    right = FALSE,
+    include.lowest = TRUE,
+    others = NA
+  ) %>%
+  terra::project(grid_template, method = "near") %>%
+  terra::mask(study_mask)
+
+levels(sed) <- sediment_key
+
+predictors <- c(do, sal, sed, turb, temp, recruit, chla)
+
+names(predictors) <- c(
+  "Dissolved.Oxygen",
+  "Salinity",
+  "Sediment",
+  "Turbidity",
+  "Water.Temperature",
+  "Oyster.Recruitment",
+  "Chlorophyll.a"
+)
+
+valid_layers <- terra::app(is.finite(predictors), "sum")
+complete_mask <- terra::ifel(valid_layers == terra::nlyr(predictors), 1, NA)
+predictors <- terra::mask(predictors, complete_mask)
+hsm_grid <- terra::mask(hsm_grid, complete_mask)
+
+```
+
+## Presence and background points
+
+Thin oyster occurrences to 1 km, remove points without complete predictor values, and retain one occurrence per raster cell. Sample 10,000 background points from other complete cells.
+
+```{r}
+#| label: prepare-model-points
+
+occ_sf <- readRDS(
+  here::here("2-data", "processed", "proc_oys_reefs.rds")
+) %>%
+  sf::st_transform(crs = 4326) %>%
+  mutate(
+    lon = sf::st_coordinates(geometry)[, 1],
+    lat = sf::st_coordinates(geometry)[, 2]
+  ) %>%
+  sf::st_drop_geometry() %>%
+  GeoThinneR::thin_points(
+    lon_col = "lon",
+    lat_col = "lat",
+    method = "distance",
+    thin_dist = 1,
+    seed = 42
+  ) %>%
+  GeoThinneR::largest() %>%
+  sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
+
+occ_sf <- sf::st_transform(
+  occ_sf,
+  terra::crs(predictors)
+)
+
+occ_xy <- as.data.frame(
+  sf::st_coordinates(occ_sf)[, 1:2]
+)
+
+names(occ_xy) <- c("x", "y")
+
+# Remove points with missing predictors
+occ_values <- terra::extract(
+  predictors,
+  as.matrix(occ_xy)
+)
+
+valid_occ <- complete.cases(occ_values)
+
+occ_xy <- occ_xy[valid_occ, , drop = FALSE]
+
+# Remove raster-cell duplicates
+occ_cells <- terra::cellFromXY(
+  predictors[[1]],
+  as.matrix(occ_xy)
+)
+
+occ_xy <- occ_xy[
+  !duplicated(occ_cells),
+  ,
+  drop = FALSE
+]
+
+rownames(occ_xy) <- NULL
+
+cat("Valid occurrences:", nrow(occ_xy), "\n")
+
+bg_candidates <- terra::spatSample(
+  complete_mask,
+  size = n_background + nrow(occ_xy),
+  method = "random",
+  na.rm = TRUE,
+  values = FALSE,
+  xy = TRUE,
+  as.df = TRUE
+)
+
+bg_xy <- as.data.frame(bg_candidates[, 1:2])
+names(bg_xy) <- c("x", "y")
+
+bg_cells <- terra::cellFromXY(
+  complete_mask,
+  as.matrix(bg_xy)
+)
+
+presence_cells <- terra::cellFromXY(
+  complete_mask,
+  as.matrix(occ_xy)
+)
+
+bg_xy <- bg_xy[
+  !bg_cells %in% presence_cells,
+  ,
+  drop = FALSE
+]
+
+bg_xy <- head(bg_xy, n_background)
+rownames(bg_xy) <- NULL
+
+cat("Background points:", nrow(bg_xy), "\n")
+
+n_occ <- nrow(occ_xy)
+n_bg <- nrow(bg_xy)
+
+pb_data <- bind_rows(
+  mutate(occ_xy, pb = 1L),
+  mutate(bg_xy, pb = 0L)
+)
+
+pb <- sf::st_as_sf(
+  pb_data,
+  coords = c("x", "y"),
+  crs = terra::crs(predictors)
+) %>%
+  mutate(point_type = ifelse(pb == 1L, "Presence", "Background"))
+
+study_area <- readRDS(
+  here::here("2-data", "processed", "study_area.rds")
+) %>%
+  sf::st_transform(crs = sf::st_crs(pb))
+```
+
+## Model points
+
+```{r}
+#| label: fig-maxent-points
+#| fig-cap: "Eastern oyster presence and background points used in the MaxEnt model."
+
+tmap::tmap_mode("plot")
+
+point_map <- tm_shape(complete_mask) +
+  tm_raster(
+    col.scale = tm_scale(values = "grey90"),
+    col.legend = tm_legend_hide()
+  ) +
+  tm_shape(study_area) +
+  tm_borders(col = "grey40") +
+  tm_shape(pb) +
+  tm_dots(
+    fill = "point_type",
+    fill.scale = tm_scale_categorical(
+      values = c(Background = "grey35", Presence = "red3")
+    ),
+    fill.legend = tm_legend(title = "Model points"),
+    size = 0.05
+  ) +
+  tm_layout(frame = FALSE)
+
+point_map
+```
+
+# Create Comparison Model 
+## Spatial cross-validation
+
+ENMeval's block method divides occurrences into four geographic groups using northing, then easting, with background points assigned to the same regions. These are four geographic partitions rather than five folds assembled from fixed 5 km blocks.
+
+```{r}
+#| label: spatial-partitions
+
+partition_groups <- ENMeval::get.block(
+  occs = occ_xy,
+  bg = bg_xy,
+  orientation = block_orientation
+)
+
+fold_ids <- c(
+  partition_groups$occs.grp,
+  partition_groups$bg.grp
+)
+
+fold_summary <- pb_data %>%
+  mutate(fold = fold_ids) %>%
+  group_by(fold) %>%
+  summarise(
+    presence = sum(pb == 1L),
+    background = sum(pb == 0L),
+    .groups = "drop"
+  )
+print(fold_summary)
+
+fold_plot <- ggplot(
+  pb_data %>% mutate(fold = factor(fold_ids)),
+  aes(x = x, y = y)
+) +
+  geom_point(
+    aes(color = fold, shape = factor(pb)),
+    alpha = 0.7,
+    size = 1.2
+  ) +
+  coord_equal() +
+  theme_minimal() +
+  labs(
+    title = "Spatial CV partitions",
+    color = "Fold",
+    shape = "Presence"
+  )
+
+print(fold_plot)
+```
+
+## Tune and evaluate MaxEnt models
+
+Compare all feature-class and regularization settings using the four spatial partitions. Validation AUC compares held-out presences with background points in the held-out region. Omission uses the 10th percentile of training presence scores.
+
+```{r}
+#| label: tune-maxent
+
+# Sediment already has integer category IDs and labels.
+
+eval_models <- ENMeval::ENMevaluate(
+  occs = occ_xy,
+  envs = predictors,
+  bg = bg_xy,
+  algorithm = "maxnet",
+  categoricals = "Sediment",
+  partitions = "block",
+  partition.settings = list(orientation = block_orientation),
+  tune.args = tune_settings,
+  other.settings = list(
+    validation.bg = "partition",
+    pred.type = prediction_type
+  ),
+  raster.preds = FALSE,
+  parallel = FALSE,
+  # Populate metadata without loading an external template.
+  rmm = list(),
+  quiet = FALSE
+)
+
+results <- tibble::as_tibble(ENMeval::eval.results(eval_models))
+partition_results <- tibble::as_tibble(
+  ENMeval::eval.results.partitions(eval_models)
+)
+
+ranked_models <- results %>%
+  arrange(delta.AICc)
+
+eval_file <- file.path(model_directory, "comp_model_eval.rds")
+ENMeval::saveENMevaluation(eval_models, eval_file)
+
+```
+
+## Select the final model
+
+Retain models within two AICc units of the minimum when available, then rank by validation omission, AUC, and model complexity. These are tuning results from the same folds used to choose the model.
+
+sequential method that uses cross-validation results by selecting models with the lowest average 10 percentile omission rate, and to break ties, with the highest average validation Continuous Boyce Index (Hirzel et al. 2006) calculated with the function from the R package ecospat (Di Cola et al. 2017).
+
+```{r}
+#| label: select-final-model
+res <- eval.results(eval_models)
+
+# first removes settings with NA values for omission rate.
+# then model with lowest 10% ommission rate followed by max cbi score in case of tie
+
+optimal <- res %>%
+  filter(!is.na(or.10p.avg)) %>%
+  filter(or.10p.avg == min(or.10p.avg)) %>%
+  filter(cbi.val.avg == max(cbi.val.avg))
+
+
+head(optimal)
+
+model_id <- as.character(optimal$tune.args[[1]])
+model_seq <- eval.models(eval_models)[[model_id]]
+
+best_model <- optimal
+final_model <- model_seq
+
+data <- eval.occs(eval_models)[, names(predictors), drop = FALSE]
+
+curve_vars <- names(data)[
+  vapply(names(data), function(variable) {
+    is.numeric(data[[variable]]) &&
+      any(grepl(variable, names(model_seq$betas), fixed = TRUE))
+  }, logical(1))
+]
+
+response_plots <- lapply(curve_vars, function(variable) {
+  ENMeval::evalplot.respCurve(
+    model_seq,
+    data,
+    var = variable,
+    type = 2
+  )
+})
+
+response_plots_fig <- patchwork::wrap_plots(response_plots, ncol = 3)
+
+ggplot2::ggsave(
+  filename = file.path(figure_directory, "comp_response_plots.png"),
+  plot = response_plots_fig,
+  width = 12,
+  height = 7,
+  units = "in",
+  dpi = 300
+)
+
+response_plots_fig
+
+```
+
+## Evaluation summary
+
+Summarize the selected model's held-out folds using the existing cross-validation table names.
+
+```{r}
+#| label: evaluation-summary
+
+fold_metrics <- partition_results %>%
+  filter(as.character(tune.args) == model_id) %>%
+  mutate(fold = as.integer(fold)) %>%
+  left_join(fold_summary, by = "fold") %>%
+  transmute(
+    fold,
+    training_presences = n_occ - presence,
+    testing_presences = presence,
+    training_background = n_bg - background,
+    testing_background = background,
+    test_auc = auc.val,
+    test_omission_10pct = or.10p
+  ) %>%
+  arrange(fold)
+
+metric_summary <- fold_metrics %>%
+  summarise(
+    folds = n(),
+    mean_test_auc = mean(test_auc),
+    sd_test_auc = stats::sd(test_auc),
+    mean_test_omission_10pct = mean(test_omission_10pct),
+    sd_test_omission_10pct = stats::sd(test_omission_10pct)
+  )
+
+knitr::kable(
+  metric_summary,
+  digits = 3,
+  col.names = c(
+    "Folds", "Mean AUC", "SD of AUC", "Mean omission", "SD of omission"
+  ),
+  caption = "Selected MaxEnt model spatial cross-validation results."
+)
+```
+
+## Tuning diagnostics
+
+```{r}
+#| label: tuning-diagnostics
+
+plot_auc <- ggplot(
+  results,
+  aes(
+    x = rm,
+    y = auc.val.avg,
+    color = fc,
+    group = fc
+  )
+) +
+  geom_line() +
+  geom_point() +
+  theme_minimal() +
+  labs(
+    title = "Validation AUC",
+    x = "Regularization multiplier",
+    y = "Mean validation AUC",
+    color = "Feature class"
+  )
+
+plot_omission <- ggplot(
+  results,
+  aes(
+    x = rm,
+    y = or.10p.avg,
+    color = fc,
+    group = fc
+  )
+) +
+  geom_line() +
+  geom_point() +
+  theme_minimal() +
+  labs(
+    title = "Validation Omission at the 10% Training Threshold",
+    x = "Regularization multiplier",
+    y = "Mean validation omission",
+    color = "Feature class"
+  )
+
+plot_aicc <- ggplot(
+  results,
+  aes(
+    x = rm,
+    y = delta.AICc,
+    color = fc,
+    group = fc
+  )
+) +
+  geom_line() +
+  geom_point() +
+  geom_hline(
+    yintercept = 2,
+    linetype = "dashed"
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Model Complexity",
+    x = "Regularization multiplier",
+    y = "Delta AICc",
+    color = "Feature class"
+  )
+
+print(plot_auc)
+print(plot_omission)
+print(plot_aicc)
+```
+
+
+## Predict habitat suitability
+
+Predict the selected model using the same output scale as evaluation. Restrict predictions to cells with complete predictor coverage.
+
+```{r}
+#| label: predict-suitability
+
+maxent_suitability <- ENMeval::maxnet.predictRaster(
+  mod = model_seq,
+  envs = predictors,
+  pred.type = "logistic"
+)
+
+terra::crs(maxent_suitability) <- terra::crs(predictors)
+
+names(maxent_suitability) <- "oyster_suitability"
+
+saveRDS(
+  final_model,
+  file.path(model_directory, "comp_me_final_model.rds")
+)
+
+terra::writeRaster(
+  maxent_suitability,
+  file.path(raster_directory, "comp_me_suitability.tif"),
+  overwrite = TRUE
+)
+
+```
+
+
+
+# Compare HSM with ME Classify rasters into 5 comparable classes
+
+```{r}
+me <- terra::rast(file.path(raster_directory, "comp_me_suitability.tif"))
+hsi <- terra::rast(file.path(hsm_directory, "normalized_suitability.tif"))
+
 # Align the continuous HSI raster to the MaxEnt grid.
+hsi <- hsi %>% terra::project(me)
 
 # Fixed equal-interval boundaries.
 class_breaks <- c(0, 0.20, 0.40, 0.60, 0.80, 1)
@@ -60,7 +578,7 @@ rcl <- cbind(
 )
 
 hsi_class <- terra::classify(
-  hsi_compare,
+  hsi,
   rcl,
   right = FALSE,
   include.lowest = TRUE,
@@ -68,7 +586,7 @@ hsi_class <- terra::classify(
 )
 
 maxent_class <- terra::classify(
-  maxent_compare,
+  me,
   rcl,
   right = FALSE,
   include.lowest = TRUE,
@@ -93,8 +611,8 @@ comparison <- data.frame(
   )[1, 1],
 
   spearman_rho = cor(
-    values(hsi_compare, mat = FALSE),
-    values(maxent_compare, mat = FALSE),
+    values(hsi, mat = FALSE),
+    values(me, mat = FALSE),
     method = "spearman",
     use = "complete.obs"
   )
@@ -120,8 +638,6 @@ levels(maxent_class) <- class_key
 freq(hsi_class)
 freq(maxent_class)
 
-
-
 ```
 
 ```{r}
@@ -129,12 +645,12 @@ freq(maxent_class)
 
 my_bbox <- sf::st_bbox(
   c(
-    xmin = terra::xmin(mask),
-    ymin = terra::ymin(mask),
-    xmax = terra::xmax(mask),
-    ymax = terra::ymax(mask)
+    xmin = terra::xmin(complete_mask),
+    ymin = terra::ymin(complete_mask),
+    xmax = terra::xmax(complete_mask),
+    ymax = terra::ymax(complete_mask)
   ),
-  crs = sf::st_crs(terra::crs(mask))
+  crs = sf::st_crs(terra::crs(complete_mask))
 )
 
 maxent_class <- as.factor(maxent_class)
@@ -185,20 +701,20 @@ me_map <-
 
 me_map
 
-tmap_save(me_map, file.path(map_dir, "maxent_suitability.png"))
+tmap_save(me_map, file.path(map_directory, "comp_classified_me_suitability.png"))
 ```
 
 ```{r}
-#| label: plot-maxent-map
+#| label: plot-hsi-map
 
 my_bbox <- sf::st_bbox(
   c(
-    xmin = terra::xmin(mask),
-    ymin = terra::ymin(mask),
-    xmax = terra::xmax(mask),
-    ymax = terra::ymax(mask)
+    xmin = terra::xmin(complete_mask),
+    ymin = terra::ymin(complete_mask),
+    xmax = terra::xmax(complete_mask),
+    ymax = terra::ymax(complete_mask)
   ),
-  crs = sf::st_crs(terra::crs(mask))
+  crs = sf::st_crs(terra::crs(complete_mask))
 )
 
 hsi_class <- as.factor(hsi_class)
@@ -249,7 +765,7 @@ hsi_map <-
 
 hsi_map
 
-tmap_save(hsi_map, file.path(map_dir, "hsi_suitability.png"), overwrite = TRUE)
+tmap_save(hsi_map, file.path(map_directory, "hsi_classified_suitability.png"), overwrite = TRUE)
 ```
 
 
@@ -258,15 +774,15 @@ tmap_save(hsi_map, file.path(map_dir, "hsi_suitability.png"), overwrite = TRUE)
 
 my_bbox <- sf::st_bbox(
   c(
-    xmin = terra::xmin(mask),
-    ymin = terra::ymin(mask),
-    xmax = terra::xmax(mask),
-    ymax = terra::ymax(mask)
+    xmin = terra::xmin(complete_mask),
+    ymin = terra::ymin(complete_mask),
+    xmax = terra::xmax(complete_mask),
+    ymax = terra::ymax(complete_mask)
   ),
-  crs = sf::st_crs(terra::crs(mask))
+  crs = sf::st_crs(terra::crs(complete_mask))
 )
 
-sub_cont <- hsi - sdm
+sub_cont <- hsi - me
 
 favor_map <-
   tmap::tm_basemap("Esri.WorldGrayCanvas") +
@@ -303,4 +819,51 @@ favor_map
 tmap_save(favor_map, file.path(map_dir, "model_favorability.png"), overwrite = TRUE)
 
 
+```
+
+```{r}
+#| label: save-model-outputs
+
+for (directory in c(
+  model_directory, raster_directory, table_directory, map_directory
+)) {
+  dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+}
+
+
+terra::writeRaster(
+  complete_mask,
+  file.path(raster_directory, "comp_complete_mask.tif"),
+  overwrite = TRUE
+)
+
+readr::write_csv(
+  fold_metrics,
+  file.path(table_directory, "comp_me_cross_validation_metrics.csv")
+)
+readr::write_csv(
+  metric_summary,
+  file.path(table_directory, "comp_me_cross_validation_summary.csv")
+)
+readr::write_csv(
+  ranked_models,
+  file.path(table_directory, "comp_me_tuning_results.csv")
+)
+readr::write_csv(
+  partition_results,
+  file.path(table_directory, "comp_me_tuning_partition_metrics.csv")
+)
+readr::write_csv(
+  best_model,
+  file.path(table_directory, "comp_me_selected_settings.csv")
+)
+
+tmap::tmap_save(
+  p_map,
+  file.path(map_directory, "Comp_Suitability_Map.png")
+)
+tmap::tmap_save(
+  p_map_classified,
+  file.path(map_directory, "Comp_Suitability_Map_Classified.png")
+)
 ```

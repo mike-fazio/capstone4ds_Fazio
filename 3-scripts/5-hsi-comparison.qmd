@@ -859,11 +859,12 @@ readr::write_csv(
 )
 
 tmap::tmap_save(
-  p_map,
-  file.path(map_directory, "Comp_Suitability_Map.png")
-)
-tmap::tmap_save(
-  p_map_classified,
+  me_map,
   file.path(map_directory, "Comp_Suitability_Map_Classified.png")
+)
+
+tmap::tmap_save(
+  hsi_map,
+  file.path(map_directory, "HSI_Suitability_Map_Classified.png")
 )
 ```

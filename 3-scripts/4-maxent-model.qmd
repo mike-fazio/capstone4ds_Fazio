@@ -43,7 +43,7 @@ Keep cells with finite values for every predictor. Sediment is converted to a ca
 #| label: environmental-predictors
 
 predictor_files <- c(
- #Depth = "rast_depth.tif",
+  #Depth = "rast_depth.tif",
   Dissolved.Oxygen = "rast_do.tif",
   Salinity = "rast_sal.tif",
   Sediment = "rast_sed.tif",
@@ -246,24 +246,67 @@ fold_summary <- pb_data %>%
   )
 print(fold_summary)
 
-fold_plot <- ggplot(
-  pb_data %>% mutate(fold = factor(fold_ids)),
-  aes(x = x, y = y)
-) +
-  geom_point(
-    aes(color = fold, shape = factor(pb)),
-    alpha = 0.7,
-    size = 1.2
-  ) +
-  coord_equal() +
-  theme_minimal() +
-  labs(
-    title = "Spatial CV partitions",
-    color = "Fold",
-    shape = "Presence"
+```
+
+```{r}
+#| Create Spatial CV Partitions Map
+
+fold_points <- pb_data %>%
+  mutate(
+    fold = factor(fold_ids),
+    point_type = factor(
+      pb,
+      levels = c(0, 1),
+      labels = c("Background", "Presence")
+    )
+  ) %>%
+  arrange(pb) %>%
+  sf::st_as_sf(
+    coords = c("x", "y"),
+    crs = terra::crs(predictors)
   )
 
-print(fold_plot)
+tmap::tmap_mode("plot")
+
+fold_plot <- tm_basemap("Esri.WorldGrayCanvas") +
+  tm_shape(study_area) +
+  tm_borders(col = "grey40") +
+  tm_shape(fold_points) +
+  tm_symbols(
+    fill = "fold",
+    fill.scale = tm_scale_categorical(
+      values = c("#0072B2", "#D55E00", "#009E73", "#CC79A7")
+    ),
+    fill.legend = tm_legend(
+      title = "Fold",
+      position = tm_pos_out("center", "bottom"),
+      orientation = "landscape"
+    ),
+    shape = "point_type",
+    shape.scale = tm_scale_categorical(
+      values = c(Background = 21, Presence = 24)
+    ),
+    shape.legend = tm_legend(title = "Point type"),
+    size = "point_type",
+    size.scale = tm_scale_categorical(
+      values = c(Background = 0.025, Presence = 0.15)
+    ),
+    size.legend = tm_legend_hide(),
+    fill_alpha = 0.7,
+    col = "grey25",
+    lwd = 0,
+    plot.order = tm_plot_order("DATA")
+  ) +
+  tm_layout(frame = FALSE) +
+  tm_title(
+    "Spatial CV partitions",
+    fontface = 2,
+    position = tm_pos_out("center", "top")
+  ) +
+  tm_compass(type = "8star", size = 3)
+
+fold_plot
+
 ```
 
 # Tune and evaluate MaxEnt models
@@ -357,14 +400,6 @@ response_plots <- lapply(curve_vars, function(variable) {
 
 response_plots_fig <- patchwork::wrap_plots(response_plots, ncol = 3)
 
-ggplot2::ggsave(
-  filename = file.path(figure_directory, "me_response_plots.png"),
-  plot = response_plots_fig,
-  width = 12,
-  height = 7,
-  units = "in",
-  dpi = 300
-)
 
 response_plots_fig
 
@@ -500,6 +535,8 @@ terra::crs(maxent_suitability) <- terra::crs(predictors)
 
 names(maxent_suitability) <- "oyster_suitability"
 
+plot(maxent_suitability)
+
 ```
 
 ## Compare model to Null Model
@@ -507,7 +544,7 @@ names(maxent_suitability) <- "oyster_suitability"
 ```{r}
 # run null sim with 100 iterations for reasonable null dist
 
-null_model <- ENMeval::ENMnulls(eval_models, list(fc = "LQH", rm = 0.5), no.iter = 100)
+null_model <- ENMeval::ENMnulls(eval_models, list(fc = "LQHP", rm = 1.0), no.iter = 100)
 
 null.results(null_model)
 
@@ -523,14 +560,8 @@ null_histogram <- ENMeval::evalplot.nulls(
   plot.type = "histogram"
 )
 
-ggplot2::ggsave(
-  filename = file.path(figure_directory, "null_histogram.png"),
-  plot = null_histogram,
-  width = 8,
-  height = 8,
-  units = "in",
-  dpi = 300
-)
+
+null_histogram
 
 ```
 
@@ -564,8 +595,17 @@ terra::writeRaster(
 )
 terra::writeRaster(
   complete_mask,
-  file.path(raster_directory, "complete_mask.tif"),
+  file.path(raster_directory, "maxent_complete_mask.tif"),
   overwrite = TRUE
+)
+
+ggplot2::ggsave(
+  filename = file.path(figure_directory, "maxent_response_plots.png"),
+  plot = response_plots_fig,
+  width = 12,
+  height = 7,
+  units = "in",
+  dpi = 300
 )
 
 readr::write_csv(
@@ -591,7 +631,16 @@ readr::write_csv(
 
 tmap::tmap_save(
   maxent_suitability,
-  file.path(map_directory, "Suitability_Map.png")
+  file.path(map_directory, "maxent_suitability_map.png")
+)
+
+ggplot2::ggsave(
+  filename = file.path(figure_directory, "maxent_null_histogram.png"),
+  plot = null_histogram,
+  width = 8,
+  height = 8,
+  units = "in",
+  dpi = 300
 )
 
 ```

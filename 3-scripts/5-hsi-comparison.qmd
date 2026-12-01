@@ -641,6 +641,75 @@ freq(maxent_class)
 ```
 
 ```{r}
+#| label: fig-hsi-histogram
+#| fig-cap: "Distribution of HSI suitability scores within the study area."
+#| fig-width: 9
+#| fig-height: 5
+
+hsi_plot <- terra::mask(
+  hsi,
+  terra::vect(
+    sf::st_transform(study_area, terra::crs(hsi))
+  ),
+  touches = FALSE
+)
+
+hsi_values <- tibble(
+  suitability = terra::values(hsi_plot, mat = FALSE)
+) %>%
+  filter(is.finite(suitability))
+
+hsi_histogram <- ggplot(
+  hsi_values,
+  aes(x = suitability)
+) +
+  geom_histogram(
+    breaks = seq(0, 1, by = 0.05),
+    fill = "#0072B2",
+    color = "white",
+    linewidth = 0.4
+  ) +
+  scale_x_continuous(
+    breaks = seq(0, 1, by = 0.2),
+    limits = c(0, 1),
+    expand = expansion(mult = 0)
+  ) +
+  scale_y_continuous(
+    labels = scales::label_comma(),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    title = "HSI suitability distribution",
+    x = "Habitat suitability score",
+    y = "Number of raster cells"
+  ) +
+  theme_minimal(base_size = 18) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank()
+  )
+
+hsi_histogram
+
+ggsave(
+  filename = here::here(
+    "4-tables-and-figures", "figs",
+    "hsi-histogram.png"
+  ),
+  plot = hsi_histogram,
+  width = 9,
+  height = 5,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+```
+
+
+```
+
+```{r}
 #| label: plot-maxent-map
 
 my_bbox <- sf::st_bbox(
@@ -765,7 +834,7 @@ hsi_map <-
 
 hsi_map
 
-tmap_save(hsi_map, file.path(map_directory, "hsi_classified_suitability.png"), overwrite = TRUE)
+tmap_save(hsi_map, file.path(map_directory, "hsi_classified_suitability.png"))
 ```
 
 

@@ -193,29 +193,45 @@ study_area <- readRDS(
 
 ```{r}
 #| label: fig-maxent-points
-#| fig-cap: "Eastern oyster presence and background points used in the MaxEnt model."
+#| fig-cap: "Eastern oyster presence points before spatial thinning."
 
 tmap::tmap_mode("plot")
 
-point_map <- tm_shape(complete_mask) +
-  tm_raster(
-    col.scale = tm_scale(values = "grey90"),
-    col.legend = tm_legend_hide()
-  ) +
+before <- readRDS(
+  here::here("2-data", "processed", "proc_oys_reefs.rds")
+) %>%
+  sf::st_transform(sf::st_crs(study_area))
+
+point_map <- tm_basemap("Esri.WorldGrayCanvas") +
   tm_shape(study_area) +
   tm_borders(col = "grey40") +
-  tm_shape(pb) +
+  tm_shape(before) +
   tm_dots(
-    fill = "point_type",
-    fill.scale = tm_scale_categorical(
-      values = c(Background = "grey35", Presence = "red3")
-    ),
-    fill.legend = tm_legend(title = "Model points"),
-    size = 0.05
+    fill = "black",
+    size = 0.25
   ) +
-  tm_layout(frame = FALSE)
+  tm_layout(
+    frame = FALSE,
+    outer.margins = rep(0.01, 0.01),
+    inner.margins = rep(0.01, 0.01)
+  ) +
+  tm_title(
+    "Oyster Presence Before Thinning",
+    fontface = 2,
+    position = tm_pos_out("center", "top")
+  ) +
+  tm_compass(type = "8star", size = 3)
 
 point_map
+
+tmap_save(
+  point_map,
+  file.path(map_directory, "presence_before_thinning.png"),
+  width = 8,
+  height = 7,
+  units = "in",
+  dpi = 300
+)
 ```
 
 # Spatial cross-validation
@@ -277,35 +293,62 @@ fold_plot <- tm_basemap("Esri.WorldGrayCanvas") +
     fill.scale = tm_scale_categorical(
       values = c("#0072B2", "#D55E00", "#009E73", "#CC79A7")
     ),
-    fill.legend = tm_legend(
-      title = "Fold",
-      position = tm_pos_out("center", "bottom"),
-      orientation = "landscape"
-    ),
-    shape = "point_type",
-    shape.scale = tm_scale_categorical(
-      values = c(Background = 21, Presence = 24)
-    ),
-    shape.legend = tm_legend(title = "Point type"),
-    size = "point_type",
-    size.scale = tm_scale_categorical(
-      values = c(Background = 0.025, Presence = 0.15)
-    ),
-    size.legend = tm_legend_hide(),
+    # fill.legend = tm_legend(
+    #     title = "Fold",
+    #     title.size = 1.8,
+    #     title.fontface = 2,
+    #     text.size = 1.5,
+    #     size = 1.2,
+    #     position = tm_pos_out("center", "bottom"),
+    #     orientation = "landscape"
+    #   ),
+    shape = 21,
+    size = 0.25,
     fill_alpha = 0.7,
     col = "grey25",
     lwd = 0,
     plot.order = tm_plot_order("DATA")
   ) +
-  tm_layout(frame = FALSE) +
+  tm_legend_hide() +
+  tm_shape(after) +
+  tm_dots(
+    fill = "#000000",
+    size = 0.5,
+    lwd = 0
+  ) +
+#   tm_add_legend(
+#   type = "symbols",
+#   fill = "#000000",
+#   shape = 21,
+#   size = 1.2,
+#   lwd = 0,
+#   labels = "Oyster reefs",
+#   text.size = 1.5,
+#   position = tm_pos_out("center", "bottom"),
+#   orientation = "landscape"
+# ) +
+  tm_layout(
+  frame = FALSE,
+  outer.margins = rep(0.01, 0.01),
+  inner.margins = rep(0.01, 0.01)
+) +
   tm_title(
-    "Spatial CV partitions",
+    "Spatial Cross Validation Folds w/ Thinned Oyster Presence",
     fontface = 2,
     position = tm_pos_out("center", "top")
   ) +
   tm_compass(type = "8star", size = 3)
 
 fold_plot
+
+tmap_save(
+  fold_plot,
+  file.path(map_directory, "spatial_cv_partitions.png"),
+  width = 7,
+  height = 8,
+  units = "in",
+  dpi = 300
+)
 
 ```
 
@@ -539,12 +582,98 @@ plot(maxent_suitability)
 
 ```
 
+```{r}
+#| label: Classify and plot output 
+
+maxent <- maxent_suitability
+
+# Fixed equal-interval boundaries.
+class_breaks <- c(0, 0.20, 0.40, 0.60, 0.80, 1)
+
+# Columns: lower boundary, upper boundary, class number.
+rcl <- cbind(
+  head(class_breaks, -1),
+  tail(class_breaks, -1),
+  1:5
+)
+
+maxent_class <- terra::classify(
+  maxent,
+  rcl,
+  right = FALSE,
+  include.lowest = TRUE,
+  others = NA
+)
+
+# Add descriptive class labels.
+class_key <- data.frame(
+  ID = 1:5,
+  suitability = c(
+    "Low", "Intermediate-low", "Intermediate",
+    "Intermediate-high", "High"
+  )
+)
+
+levels(maxent_class) <- class_key
+
+my_bbox <- sf::st_bbox(
+  c(
+    xmin = terra::xmin(complete_mask),
+    ymin = terra::ymin(complete_mask),
+    xmax = terra::xmax(complete_mask),
+    ymax = terra::ymax(complete_mask)
+  ),
+  crs = sf::st_crs(terra::crs(complete_mask))
+)
+
+maxent_class <- as.factor(maxent_class)
+
+levels(maxent_class) <- data.frame(
+  ID = 1:5,
+  suitability = c(
+    "Low", "Intermediate-low", "Intermediate",
+    "Intermediate-high", "High"
+  )
+)
+
+me_map <-
+  tmap::tm_basemap("Esri.WorldGrayCanvas") +
+  tmap::tm_shape(maxent_class, bbox = my_bbox) +
+  tmap::tm_raster(
+    col_alpha = 0.85,
+    col.scale = tm_scale_categorical(
+        values = "brewer.rd_yl_gn",
+        value.na = "transparent",
+        levels.drop = FALSE
+      ),
+    col.legend = tm_legend(
+      title = "Modeled Suitability",
+      title.fontface = 2,
+      position = tm_pos_out("center", "bottom", pos.h = "CENTER"),
+      orientation = "landscape",
+      na.show = FALSE,
+      show = TRUE
+    )
+  ) +
+  tmap::tm_title(
+    "C. virginica Habitat Suitability (WQP MaxEnt)",
+    fontface = 2,
+    position = tm_pos_out("center", "top", pos.h = "left", pos.v = "BOTTOM")
+  ) +
+  tmap::tm_compass(type = "8star", size = 3)
+
+me_map
+
+tmap_save(me_map, file.path(map_directory, "wqp_classified_me_suitability.png"))
+
+```
+
 ## Compare model to Null Model
 
 ```{r}
 # run null sim with 100 iterations for reasonable null dist
 
-null_model <- ENMeval::ENMnulls(eval_models, list(fc = "LQHP", rm = 1.0), no.iter = 100)
+null_model <- ENMeval::ENMnulls(eval_models, list(fc = "LQH", rm = 0.5), no.iter = 100)
 
 null.results(null_model)
 
@@ -557,7 +686,8 @@ null_plot@null.results <- null_plot@null.results %>%
 null_histogram <- ENMeval::evalplot.nulls(
   null_plot,
   stats = c("or.10p", "cbi.val"),
-  plot.type = "histogram"
+  plot.type = "histogram", 
+  facet.labels = c("Number of Simulations", "Average Value")
 )
 
 
@@ -566,7 +696,6 @@ null_histogram
 ```
 
 # Save outputs
-
  saves the final model, raster, selected-model cross-validation tables, and both suitability maps. It also saves the full tuning results and selected settings in the tables directory. The saved model is a maxnet object.
 
 ```{r}

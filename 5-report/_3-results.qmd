@@ -1,5 +1,4 @@
 # Results
-
 ```{r}
 #| label: results-setup
 #| include: false
@@ -114,42 +113,6 @@ oyster_points <- readRDS(
 )
 ```
 
-<!--
-RESULTS WRITING OUTLINE: REBUILT NOVEMBER 30, 2026
-
-## How to use this outline
-
-- Follow the numbered section and paragraph order below when revising the Results prose. The headers identify the proposed Results sections. They do not change the visible headings or the analysis code.
-- Keep the two MaxEnt fits distinct throughout: "WQP MaxEnt" evaluates the environmental surfaces developed in this project; "shared-input MaxEnt" uses the seven supplied HSI environmental rasters for comparison with the recreated HSI.
-- Treat every numerical result as belonging to a named model, metric, dataset, and spatial denominator. Report the WQP model first, then the shared-input model, then HSI agreement. Do not carry the old single-model agreement numbers into the new comparison.
-- Describe findings here. Leave equations, interpolation settings justification, thinning procedures, tuning rules, transformations, and class construction in Methods. Reserve environmental explanations, restoration recommendations, and broader limitations for Discussion.
-- Precision: retain the exact counts below. Normally report AUC, CBI, error metrics, and correlation to three decimals, percentages to two decimals, and areas to two decimal places. SD of an omission proportion becomes percentage points when multiplied by 100.
-- The current Results prose is intentionally unchanged. It contains older values and wording that this outline supersedes. The R chunks and chunk options are also unchanged.
-
-## Evidence and reference key
-
-- Existing active report references: @tbl-data-summary, @fig-monitoring-coverage, @fig-ipdw-sensitivity, @tbl-ipdw-validation, @fig-environmental-rasters, @fig-oyster-occurrences, and @tbl-maxent-selection. These retain their existing definitions.
-- Additional tables and figures named below are PLANNED report references. They have verified source files, but their labels are not yet registered in the report because no analysis chunks or visible Results content have been changed. Do not assume that an existing disabled label produces a rendered figure.
-- The evidence-table folder is `4-tables-and-figures/tables/results-2026-11-30/`. The evidence-figure folder is `4-tables-and-figures/figs/results-2026-11-30/`. Files in these folders summarize the final saved data and model outputs. Model fitting was not repeated to produce them.
-- Planned @tbl-model-overview: `selected-models.csv`. Planned @tbl-model-folds: `selected-model-folds.csv`. Planned @tbl-wqp-null: `wqp-null-summary.csv` and `wqp-null-iterations.csv`.
-- Planned @tbl-raster-summary: `environmental-raster-summary.csv`, which preserves the four water-quality summaries from the existing `4-tables-and-figures/tables/prediction_summary_stats.csv` and adds the separate recruitment surface. Planned @tbl-suitability-summary: `suitability-summary.csv`. Planned @tbl-suitability-classes: `full-domain-class-counts.csv`.
-- Planned @tbl-hsi-agreement: `hsi-shared-maxent-agreement.csv`. Planned @tbl-hsi-class-counts: `shared-domain-class-counts.csv`. Planned @tbl-hsi-cross-tab: `hsi-shared-maxent-class-cross-tab.csv`. Planned @tbl-hsi-distributions: `shared-domain-distributions.csv`.
-- Planned @fig-wqp-null: `wqp-null-comparison.png`. Planned @fig-wqp-suitability: `wqp-suitability.png`. Planned @fig-shared-suitability: `shared-maxent-suitability.png`.
-- Planned @fig-shared-model-maps: `shared-suitability-maps.png`. Planned @fig-shared-histograms: `shared-histograms.png`. Planned @fig-shared-class-differences: `shared-class-differences.png`. Planned @fig-model-fold-performance: `model-fold-performance.png`.
-- Planned @fig-wqp-responses uses the existing `4-tables-and-figures/figs/response_plots.png`. Planned @fig-shared-responses uses the existing `4-tables-and-figures/figs/comp_response_plots.png`. Their numerical checks are in `response-curve-audit.csv`.
-- The older @fig-variable-importance placeholder has no verified current importance dataset. Do not report percent contributions, permutation importance, or a variable-importance ranking from it.
-
-## 1. Results overview and model identities
-
-### Paragraph 1: establish the order of the results
-
-1. Open with one short orienting statement: the Results cover water-quality coverage and interpolation, WQP MaxEnt evaluation, shared-input MaxEnt evaluation, and agreement between the shared-input model and the HSI. Do not repeat the study objective at length.
-2. State that the WQP model has six predictors: dissolved oxygen, salinity, sediment, turbidity, water temperature, and recruitment. Four are the project's interpolated water-quality surfaces. Chlorophyll-a was screened but excluded from this model. [@tbl-data-summary; @fig-environmental-rasters; planned @tbl-model-overview]
-3. State that the comparison model has seven predictors: the same six variable names plus chlorophyll-a, using the supplied HSI input rasters rather than substituting the WQP surfaces. The two fits answer different questions. [planned @tbl-model-overview; source: saved `me_model_eval.rds` and `comp_model_eval.rds`, predictor columns]
-4. Use "shared environmental inputs" when describing the controlled comparison. Methods currently lists a 2021 oyster-distribution component in the HSI that is absent from the comparison MaxEnt predictor list. Until its inclusion in the final HSI is confirmed, do not state that every HSI component is identical between approaches. This is a reporting qualification, not a change to the fitted code.
-
-
--->
 ## Overview
 
 The study ended with several results to report including the spatial interpolation of predictor variables, the fitting of 3 models, model evaluation, and ultimately model comparison. Spatial interpolation was used on 6 predictor variables: dissolved oxygen, salinity, sediment, turbidity, water temperature and chlorophyll-a. There were two maxent models (WQP Model and Shared-Input Model) and a recreated Habitat Suitability Index (HSI). The WQP Model determined feasibility of using WQP-derived environmental observation data to fit a MaxEnt model in the PBS. Thee Shared-Input Model used the same environmental data that was previously used in the HSI to allow for direct model comparison between the two approaches. 
@@ -168,11 +131,11 @@ For all parameters, the data was heavily skewed spatially, with the majority of 
 
 wq_summary <- tibble::tribble(
   ~Parameter,      ~`Raw observations`, ~`Raw stations`, ~`Retained observations`, ~`Retained stations`, ~`Spatial bins`,
-  "Chlorophyll-a", 1847,                54,              666,                      48,                   27,
-  "Dissolved Oxygen",            6261,                169,             3010,                     145,                  68,
-  "Salinity",      6994,                159,             3400,                     135,                  67,
-  "Turbidity",     3402,                146,             1429,                     122,                  61,
-  "Temperature",   7161,                169,             3441,                     145,                  68
+  "Chlorophyll-a",   1847,                54,              666,                      48,                   27,
+  "Dissolved Oxygen",6261,                169,             3010,                     145,                  68,
+  "Salinity",        6994,                159,             3400,                     135,                  67,
+  "Turbidity",       3402,                146,             1429,                     122,                  61,
+  "Temperature",     7161,                169,             3441,                     145,                  68
 )
 
 knitr::kable(
@@ -238,98 +201,8 @@ Monitoring data spanned from 2001 to 2024. Spatially, all monitoring data was he
 
 ## Environmental Interpolation Results
 
-Each parameter (save for chlorophyll-a) was interpolated into predicted surface rasters using an inverse-path distance weighting algorithm. To ensure the highest accuracy was achieved, a sensitivy analysis was conducted on each parameter model using 36 distance-power/range combinations, which were in turn evaluated across five random five-fold spatial partitions. Powers ranged from 0.25 to 3.00, and  maximum range values evaluated were 5, 10, 15, and 20 km (@fig-ipdw-sensitivity). 
+Each parameter (save for chlorophyll-a) was interpolated into predicted surface rasters using an inverse-path distance weighting algorithm. To ensure the highest accuracy was achieved, a sensitivy analysis was conducted on each parameter model using 36 distance-power/range combinations, which were in turn evaluated across five random five-fold spatial partitions. Powers ranged from 0.25 to 3.00, and  maximum range values evaluated were 5, 10, 15, and 20 km (@fig-ipdw-sensitivity). In all test predictors, the MAE range was small and as such a max range of 10km and distance power of 0.25 was selected to ensure consistency across predictor surfaces. 
 
-While the results of every sensitivity analysis will be reported here, it should be noted that after running all parameters it was decided that a distance power of 0.25 and a max range of 10km was to be used. This decision was made as there was little variation in results of the sensitivity analysis and a smoother prediction surface was preferred to better represent the smoother gradients found in the real world. 
-
-```{r}
-#| label: fig-ipdw-sensitivity
-#| fig-cap: "Mean MAE across distance-power and maximum-range combinations evaluated using repeated five-fold spatial cross-validation. Red outlines identify the parameter combinations used for the final interpolation models."
-#| fig-width: 12
-#| fig-height: 8
-#| echo: false
-#| warning: false
-
-plot_sensitivity <- function(result, stats, parameter) {
-  power_levels <- sort(unique(result$summary$dist_power))
-  range_levels <- sort(unique(result$summary$max_range))
-
-  plot_data <- result$summary %>%
-    mutate(
-      dist_power = factor(dist_power, levels = power_levels),
-      max_range = factor(max_range, levels = range_levels)
-    )
-
-  selected_data <- result$summary %>%
-    filter(
-      near(dist_power, stats$dist_power[[1]]),
-      max_range == stats$max_range[[1]]
-    ) %>%
-    mutate(
-      dist_power = factor(dist_power, levels = power_levels),
-      max_range = factor(max_range, levels = range_levels)
-    )
-
-  ggplot(
-    plot_data,
-    aes(
-      x = dist_power,
-      y = max_range,
-      fill = mean_MAE
-    )
-  ) +
-    geom_tile() +
-    geom_tile(
-      data = selected_data,
-      fill = NA,
-      color = "red",
-      linewidth = 1.2
-    ) +
-    geom_text(
-      aes(
-        label = sprintf("%.2f", mean_MAE),
-        color = mean_MAE > median(mean_MAE, na.rm = TRUE)
-      ),
-      size = 3
-    ) +
-    scale_fill_viridis_c(
-      direction = -1,
-      name = "Mean MAE"
-    ) +
-    scale_color_manual(
-      values = c("FALSE" = "black", "TRUE" = "white"),
-      guide = "none"
-    ) +
-    labs(
-      title = parameter,
-      x = "Distance power",
-      y = "Maximum range (m)"
-    ) +
-    theme_minimal(base_size = 10) +
-    theme(
-      panel.grid = element_blank(),
-      plot.title = element_text(face = "bold", hjust = 0.5),
-      axis.text.x = element_text(angle = 45, hjust = 1)
-    )
-}
-
-sensitivity_plots <- imap(
-  sensitivity_results,
-  \(result, parameter) {
-    plot_sensitivity(
-      result = result,
-      stats = model_stats[[parameter]],
-      parameter = parameter
-    )
-  }
-)
-
-wrap_plots(sensitivity_plots, ncol = 2) +
-  plot_annotation(
-    title = "IPDW Parameter Sensitivity Analysis",
-    subtitle = "Repeated five-fold spatial cross-validation"
-  )
-```
 
 ### Dissolved Oxygen
 
@@ -371,15 +244,13 @@ validation_summary <- imap_dfr(
     tibble(
       Parameter = parameter,
       Units = parameter_units[[parameter]],
-      `Distance power` = selected_power,
-      `Maximum range (km)` = selected_range / 1000,
-      `Mean MAE (SD)` = sprintf(
-        "%.3f (%.3f)",
+      `Mean MAE ± SD` = sprintf(
+        "%.3f ± %.3f",
         repeated_results$mean_MAE,
         repeated_results$sd_MAE
       ),
-      `Mean RMSE (SD)` = sprintf(
-        "%.3f (%.3f)",
+      `Mean RMSE ± SD` = sprintf(
+        "%.3f ± %.3f",
         repeated_results$mean_RMSE,
         repeated_results$sd_RMSE
       ),
@@ -470,482 +341,206 @@ tmap::tmap_save(p_map, here::here("4-tables-and-figures", "maps", "Prediction_Ra
 
 Initial oyster presence data was heavily skewed and had to be thinned in order to avoid spatial bias in the model. The thinning process removed 408 of 443 records leaving 35 oyster reefs that had a minimum seperation distance of 1km. 1 additional oyster point was dropped due to lack of predictor coverage. The final model had 34 presences and 10,000 background points [@fig-oyster-occurrences]. The spatial partition held-out presence counts for the WQP model were well spit with values of 9, 8, 9, and 8. Background counts were less evenly split, with counts of 5,706, 432, 2,594, and 1,268, respectively. Similarly, held-out presence and background counts for the Shared-Input model was conisitent with the WQP Model with 9, 8, 9, and 8, and 5,786, 406, 2,621, and 1,187, respectively.
 
-```{r}
-#| echo: false
-#| warning: false
-#| eval: false
-
-tmap::tmap_mode("plot")
-
-# Combine datasets for faceting
-original_pts <- oyster_points %>%
-  sf::st_transform(sf::st_crs(pb)) %>%
-  dplyr::transmute(
-    Panel = "A. Original Occurrences",
-    Point_Type = "Presence"
-  )
-
-processed_pts <- pb %>%
-  dplyr::transmute(
-    Panel = "B. Processed Occurrences",
-    Point_Type = dplyr::if_else(
-      as.character(pb) == "1",
-      "Presence",
-      "Background"
-    )
-  )
-
-plot_points <- dplyr::bind_rows(
-  original_pts,
-  processed_pts
-)
-
-# Establish consistent factor ordering
-plot_points$Panel <- factor(
-  plot_points$Panel,
-  levels = c(
-    "A. Original Occurrences",
-    "B. Processed Occurrences"
-  )
-)
-
-plot_points$Point_Type <- factor(
-  plot_points$Point_Type,
-  levels = c("Background", "Presence")
-)
-
-# Tight bounding box around both datasets
-my_bbox <- sf::st_bbox(plot_points)
-
-# Only 3% padding
-xpad <- (my_bbox["xmax"] - my_bbox["xmin"]) * 0.03
-ypad <- (my_bbox["ymax"] - my_bbox["ymin"]) * 0.03
-
-my_bbox["xmin"] <- my_bbox["xmin"] - xpad
-my_bbox["xmax"] <- my_bbox["xmax"] + xpad
-my_bbox["ymin"] <- my_bbox["ymin"] - ypad
-my_bbox["ymax"] <- my_bbox["ymax"] + ypad
-
-# Single faceted map
-oyster_comparison <-
-  tmap::tm_basemap("Esri.WorldGrayCanvas") +
-  tmap::tm_shape(plot_points, bbox = my_bbox) +
-  tmap::tm_dots(
-    fill = "Point_Type",
-    fill.scale = tmap::tm_scale_categorical(
-      values = c("#B0B0B0", "#B2182B")
-    ),
-    fill.free = FALSE,
-    size = "Point_Type",
-    size.scale = tmap::tm_scale_categorical(
-      values = c(0.035, 0.20)
-    ),
-    size.legend = tmap::tm_legend_hide(),
-    plot.order = tmap::tm_plot_order(
-      "fill", reverse = FALSE
-    ),
-    fill.legend = tmap::tm_legend(
-      title = "Point Type",
-      position = tmap::tm_pos_out(
-        "center", "bottom"
-      ),
-      orientation = "landscape"
-    )
-  ) +
-  tmap::tm_facets_wrap(
-    by = "Panel",
-    ncol = 2,
-    free.coords = FALSE
-  ) +
-  tmap::tm_layout(
-    asp = 0,
-    frame = FALSE,
-    inner.margins = 0.01,
-    outer.margins = 0.01,
-    panel.label.size = 1.1,
-    panel.label.fontface = 2
-  )
-
-oyster_comparison
-
-tmap_save(oyster_comparison, here::here("4-tables-and-figures", "maps", "occurrence_comparison.png"))
-```
-
 ![Eastern oyster occurrences before and after spatial thinning, with background sampling points.](4-tables-and-figures/maps/occurrence_comparison.png){#fig-oyster-occurrences width="100%"}
 
-## MaxEnt Model Tuning and Selection
+## Water Quality Portal MaxEnt Model Tuning and Selection
 
-Overall, the models performed moderately at best with 11 of the 24 candidate models having $\bar{AUC} \le 0.50$. Across the 24 candidate models, training AUC ranged from 0.747 to 0.863, while mean validation AUC ranged from 0.460 to 0.703. Mean validation Continuous Boyce Index (CBI) ranged from −0.290 to 0.525, and mean 10th-percentile omission rates ranged from 0.115 to 0.250. AICc values ranged from 677.70 to 693.66, with model complexity ranging from 3 to 14 nonzero coefficients.
+Overall, the Water Quality Portal MaxEnt Model (ME-WQP) performance was moderate with 11 of the 24 candidate models having $\bar{AUC} \le 0.50$. Across the 24 candidate models, training AUC ranged from 0.747 to 0.863, while mean validation AUC ranged from 0.460 to 0.703. Mean validation Continuous Boyce Index (CBI) ranged from −0.290 to 0.525, and mean 10th-percentile omission rates ranged from 0.115 to 0.250. AICc values ranged from 677.70 to 693.66, with model complexity ranging from 3 to 14 nonzero coefficients.
 
 The selected model used linear, quadratic, and hinge (LQH) features with a regularization multiplier of 0.5 [@tbl-maxent-selection]. This configuration achieved the highest mean validation AUC (0.703 ± 0.136) and tied for the lowest mean 10th-percentile omission rate (0.115 ± 0.091). Its mean validation CBI was 0.289 ± 0.342, with a training AUC of 0.862.
 
 LQHP with a regularization multiplier of 0.5 achieved the same mean omission rate (0.115), with a slightly lower mean validation AUC (0.697) and CBI (0.273). The highest validation CBI (0.525) occurred with LQHP at a regularization multiplier of 1.0. The lowest AICc (677.70) was achieved by the LQ configuration with a regularization multiplier of 0.5. This model had a mean validation AUC of 0.520 and CBI of −0.234.
 
-## 6. WQP MaxEnt Spatial Validation
 
-### Paragraph 1: average performance
+### ME-WQP Spatial Validation by Partition
 
-1. Report mean validation AUC 0.7029550, SD 0.1360014, normally 0.703 (SD 0.136). State the full-data training AUC of 0.8624309 separately. [planned @tbl-model-overview; existing `maxent_cross_validation_summary.csv`]
-2. Report mean 10% omission 0.1145833, SD 0.0909872, or 11.46% with SD 9.10 percentage points. Do not write the SD as 0.091% after converting the mean to a percentage. [planned @tbl-model-overview]
-3. Report mean validation CBI 0.289000, SD 0.3420039, normally 0.289 (SD 0.342). This replaces the older 0.093 (SD 0.525) result. [planned @tbl-model-overview]
-4. If using minimum-training-presence omission, identify it separately: mean 0.0590278, SD 0.0683948. Do not mix it with the 10% omission result. [planned @tbl-model-overview]
+Performance across (ME-WQP) spatial folds also varied. Across the four partitions, partition 1 had the highest AUC (0.843), partiion 3 had the highest 10% Omission (22.22%) and partition 4 had the hiest CBI (0.766). Minimum-training-presence averaged 5.90% ± 6.84 (@tbl-wqp-validation-folds). 
 
-### Paragraph 2: fold results, in partition order
+```{r}
+#| label: tbl-wqp-validation-folds
+#| tbl-cap: "Spatial validation of the selected WQP MaxEnt model by partition."
+#| echo: false
 
-1. Partition 1, 9 test occurrences and 5,706 backgrounds: AUC 0.8430168, 10% omission 0.1111111 (11.11%), CBI 0.288. [planned @tbl-model-folds; planned @fig-model-fold-performance]
-2. Partition 2, 8 test occurrences and 432 backgrounds: AUC 0.5823998, omission 0, CBI 0.122. [planned @tbl-model-folds]
-3. Partition 3, 9 test occurrences and 2,594 backgrounds: AUC 0.5903718, omission 0.2222222 (22.22%), CBI -0.020. [planned @tbl-model-folds]
-4. Partition 4, 8 test occurrences and 1,268 backgrounds: AUC 0.7960317, omission 0.1250000 (12.50%), CBI 0.766. [planned @tbl-model-folds]
-5. Close with the observed variability: fold AUC 0.582-0.843, omission 0%-22.22%, and CBI -0.020 to 0.766. These are internal spatial-validation results from the folds also used for tuning. Do not label them independent external validation or convert AUC to percent accuracy. [planned @fig-model-fold-performance]
+wqp_validation_folds <- read.csv(
+  here::here(
+    "4-tables-and-figures", "tables", "results-2026-11-30",
+    "selected-model-folds.csv"
+  )
+) %>%
+  filter(model == "WQP") %>%
+  arrange(fold) %>%
+  transmute(
+    Partition = fold,
+    `Validation AUC` = sprintf("%.3f", auc.val),
+    `10th-percentile omission` = if_else(
+      or.10p == 0, "0%", sprintf("%.2f%%", 100 * or.10p)
+    ),
+    `Validation CBI` = sprintf("%.3f", cbi.val)
+  )
 
-## 7. WQP MaxEnt Comparison with Null Models
+knitr::kable(wqp_validation_folds, booktabs = TRUE, align = "lrrr")
+```
 
-### Paragraph 1: identify the available null result
+### ME-WQP Null Comparison
 
-1. Introduce the saved 100-iteration null comparison for the WQP LQH/0.5 model. All 100 iterations have finite mean validation CBI. The saved object includes 400 fold-level null rows. Do not apply this null distribution to the shared-input MaxEnt fit. [planned @fig-wqp-null; planned @tbl-wqp-null]
-2. Explain the displayed figure briefly: the red line is the empirical WQP model and the histograms show the null distributions for mean 10% omission and mean validation CBI. Put the randomization procedure and settings in Methods. [planned @fig-wqp-null]
+The null model (NM) performed slightly worse than ME-WQP having a mean AUC of 0.532 ± 0.05 compared to 0.703. The 10% Omission was also much higher than ME-WQP at 32.15 ± 12.08%. Finally, the NM had a lower CBI than ME-WQP at 0.167±0.154 compared to 0.289 (@tbl-wqp-null-comparison). 
 
-### Paragraph 2: metric-specific null comparisons
+```{r}
+#| label: tbl-wqp-null-comparison
+#| tbl-cap: "Comparison of the selected WQP MaxEnt model with the null models."
+#| echo: false
 
-1. Validation AUC: empirical mean 0.7029550 versus null mean 0.5323199, null SD 0.0502659, standardized difference z = 3.3946497, and saved one-sided p = 0.0003435823. The empirical AUC is higher than the saved null expectation. [planned @tbl-wqp-null]
-2. Mean 10% omission: empirical 0.1145833 versus null mean 0.3214931, null SD 0.1208270, z = -1.7124466, and p = 0.0434072. In percentages, 11.46% versus 32.15%. Lower omission is the favorable direction. [planned @tbl-wqp-null; planned @fig-wqp-null]
-3. Mean validation CBI: empirical 0.2890000 versus null mean 0.1674375, null SD 0.1544278, z = 0.7871800, and p = 0.2155883. The saved CBI comparison does not meet a 0.05 threshold. Avoid an overall statement that every metric exceeds the null expectation significantly. [planned @tbl-wqp-null; planned @fig-wqp-null]
-4. Identify these as ENMeval's saved one-sided, normal-approximation p-values based on z scores. They are not exceedance-count p-values with resolution 1/100 or 1/101. The small AUC p-value is therefore not a contradiction of the 100-iteration count. [planned @tbl-wqp-null; verified installed ENMnulls implementation]
-5. Close with a restrained descriptive summary: the null comparison supports higher AUC and lower 10% omission for this WQP fit, while CBI gives weaker evidence. Reserve explanations and implications for Discussion. [planned @tbl-wqp-null]
+wqp_null_table <- read.csv(
+  here::here(
+    "4-tables-and-figures", "tables", "results-2026-11-30",
+    "wqp-null-summary.csv"
+  )
+) %>%
+  filter(statistic %in% c("emp.mean", "null.mean", "null.sd", "zscore", "pvalue")) %>%
+  select(statistic, auc.val, or.10p, cbi.val) %>%
+  tidyr::pivot_longer(-statistic, names_to = "metric") %>%
+  tidyr::pivot_wider(names_from = statistic, values_from = value) %>%
+  transmute(
+    `Validation metric` = recode(
+      metric,
+      auc.val = "AUC",
+      or.10p = "10th-percentile omission",
+      cbi.val = "Continuous Boyce Index"
+    ),
+    `WQP MaxEnt` = if_else(
+      metric == "or.10p", sprintf("%.2f%%", 100 * emp.mean), sprintf("%.3f", emp.mean)
+    ),
+    `Null mean` = if_else(
+      metric == "or.10p", sprintf("%.2f%%", 100 * null.mean), sprintf("%.3f", null.mean)
+    ),
+    `Null SD` = if_else(
+      metric == "or.10p",
+      sprintf("%.2f percentage points", 100 * null.sd),
+      sprintf("%.3f", null.sd)
+    ),
+    z = sprintf("%.3f", zscore),
+    p = sprintf("%.3g", pvalue)
+  )
 
-## 8. WQP MaxEnt Response Patterns
+knitr::kable(wqp_null_table, booktabs = TRUE, align = "lrrrrr")
+```
 
-### Paragraph 1: what the figure actually shows
+## ME-WQP Response Patterns
 
-1. Introduce the five numeric response panels: dissolved oxygen, salinity, turbidity, water temperature, and recruitment. They describe the fitted model's response across the observed occurrence-value ranges. Sediment is not shown in these numeric panels. [planned @fig-wqp-responses]
-2. The current ENMeval response-curve helper uses cloglog output internally, although the saved suitability raster uses logistic output. The current type-2 curves average predictions over the occurrence data while changing one variable. Do not report their plotted y values as logistic raster values or as independent ecological optima. No code was changed to alter their scale. [planned @fig-wqp-responses; `response-curve-audit.csv`]
+- The type-2 cloglog curves vary one predictor at a time across its range at occurrence locations and average predictions over those locations. The five numeric panels omit categorical sediment. The fit retains 14 coefficients, including sediment-category terms.
 
-### Paragraph 2: observed response directions
+Modeled suitability had varied response depending on the the predictor. For DO the range was 5.90-6.71 mg/L and suitability ranged from 0.169 to 0.995. The response continually decreased as DO increased. Salinity had a range of 13.52–16.61 ppt and the suitability ranged from 0.446 to 0.817, increasing until roughly 15.50ppt before beginning to fall. Turbidity had a range of 1.89-2.99 NTU and suitability ranged from 0.433 to 0.911, gradually rising as turbidity increased before levelinmg off at roughly 2.8 NTU. Water temperature range was 26.96-28.48°C and the suitability score ranged from 0.496 to 0.703. The response curve sharply rose up from the minimum to roughtly 27.25°C before plateuing at the max score. Finally, Oyster recruitment values ranged from 3.96-7.45 and the suitability ranged from 0.540 to 0.788, the response curve gradually fell as oyster recruitment rose [@fig-wqp-response]. Sediment did not have a response curve as it was a categorical variable.   
 
-1. Dissolved oxygen: the plotted response decreases across occurrence values 5.9001718-6.7140431 mg/L. Do not interpret this fitted association as evidence that low oxygen is biologically beneficial. [planned @fig-wqp-responses]
-2. Salinity: response rises and then declines across 13.5180035-16.6095390 ppt; the highest evaluated curve point is near 15.6047900 ppt. Describe the shape and approximate plotted location, not a precisely estimated ecological optimum. [planned @fig-wqp-responses]
-3. Turbidity: response increases across the plotted occurrence range 1.8857738-2.9903474 in the recorded units, flattening toward the upper end. Keep the unit discrepancy noted above. [planned @fig-wqp-responses]
-4. Water temperature: response increases at the lower end of the plotted 26.9590263-28.4838085 degrees C range and then plateaus. [planned @fig-wqp-responses]
-5. Recruitment: response decreases across the plotted occurrence range 3.9556723-7.4450440 in the source index units. Do not compare these x values with the HSI recruitment layer's 0-1-like scale. [planned @fig-wqp-responses]
-6. End by noting that the selected model retains 14 coefficients spanning numeric features and sediment-category terms. Coefficient count and curve amplitude do not establish a ranking of environmental importance. [planned @tbl-model-overview; planned @fig-wqp-responses]
+![ME-WQP Predictor-Suitability Response Plots.](4-tables-and-figures/figs/wqp-response-plots.png){#fig-wqp-response width="100%"} 
 
-## 9. WQP MaxEnt Predicted Suitability
 
-### Paragraph 1: numerical distribution on the WQP prediction domain
+### ME-WQP Model Predicted Suitability
 
-1. State the full-domain denominator again when giving spatial percentages: 32,455 cells or 324.55 km2. The saved output uses logistic relative-suitability scores. [planned @tbl-suitability-summary; planned @fig-wqp-suitability]
-2. Scores range from 0.000000001855 to 0.9871833, with mean 0.2363835, SD 0.2198255, median 0.1712261, first quartile 0.0187509, and third quartile 0.4224647. Normally report a minimum effectively equal to zero, maximum 0.987, mean 0.236, SD 0.220, and median 0.171. [planned @tbl-suitability-summary]
+The logistic relative suitability scores ranged from near 0 to 0.987. The Mean ± SD was 0.235 ± 0.220, and the median value was 0.171. The inner 50% of data fell between 0.019 adn 0.422. When classified into 5 equal interval classes, overall modeled suitability was poor [@fig-wqp-suitability]. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 - 0.39), Intermediate (0.40 - 0.59), Intermediate-High (0.60 - 0.79), and High (> 0.80); the percentage of coverages were: 53.01%, 19.49%, 21.27%, 6.02%, and 0.22%, respectively.  
 
-### Paragraph 2: five-class distribution on that same domain
+![ME-WQP Model Suitability Predictions.](4-tables-and-figures/figs/wqp-suitability.png){#fig-wqp-suitability width="100%"}
 
-1. Low, 0 to <0.20: 17,204 cells, 172.04 km2, 53.0087814%. [planned @tbl-suitability-classes]
-2. Intermediate-low, 0.20 to <0.40: 6,324 cells, 63.24 km2, 19.4854414%. [planned @tbl-suitability-classes]
-3. Intermediate, 0.40 to <0.60: 6,903 cells, 69.03 km2, 21.2694500%. [planned @tbl-suitability-classes]
-4. Intermediate-high, 0.60 to <0.80: 1,954 cells, 19.54 km2, 6.0206440%. [planned @tbl-suitability-classes]
-5. High, 0.80 to 1 inclusive: 70 cells, 0.70 km2, 0.2156833%. [planned @tbl-suitability-classes]
-6. As a short synthesis, scores below 0.40 account for 23,528 cells or 72.4942228% of the WQP domain. Keep the five-class intervals distinct from any older six-class display. [planned @tbl-suitability-classes]
 
-### Paragraph 3: spatial pattern
+## Shared-Input MaxEnt Tuning and Selection
 
-1. Describe relatively higher scores toward eastern East Bay and lower scores across much of southwestern Pensacola Bay and the upper Escambia/Blackwater portions of the domain. This statement follows the newly generated map from the final TIFF, rather than an older exported PNG. [planned @fig-wqp-suitability]
-2. Keep bay-level statements qualitative because no bay-by-bay zonal table was produced. These scores describe relative suitability under the fitted model, rather than calibrated occurrence probability or restoration success. [planned @fig-wqp-suitability]
-3. Transition explicitly to the second MaxEnt model. Do not use the WQP raster as the primary HSI agreement comparison now that the shared-input fit is available.
+The MaxEnt Shared-Input Model (ME-SI) had seven environmental predictors includeing DO, Salinity, Turbidity, Water Temperature, Oyster Recruitment, Sediment, and Chlorophyll-a. Performance was less thant that of ME-WQP, but results were still moderate. There were 24 model candidates and the training AUC ranged from 0.790 to 0.847, with mean validation AUC 0.582 to 0.654, mean CBI was 0.014 to 0.484, and the mean 10% omission was 40.97$ to 46.53%. AICc ranged from 681.93 to 897.71 and non-zero coefficient counds ranged from 5 to 26. The selected model was a linear (L) model with rm = 3 with 6 non-zero coefficients retained. This model was tied for lowest omission (40.97%), but had the highest CBI (0.415) amoung those that were tied. AICc was 684.14 (ΔAICc 2.21). LQH with rm = 0.5 had the overall highest mean validation AUC (0.645) and CBI (0.484), with 42.75% omission and 21 retained non-zero coefficients. 
 
-## 10. Shared-Input MaxEnt Candidate Performance and Selection
+<!--
+## Shared-Input MaxEnt Spatial Validation
 
-### Paragraph 1: candidate performance
+- Mean validation AUC 0.619 (SD 0.109), mean 10th-percentile omission 40.97% (SD 41.83 percentage points), and mean CBI 0.415 (SD 0.460). Full-data training AUC 0.794.
 
-1. Across 24 configurations, mean validation AUC ranges from 0.5819995 to 0.6452059, and full-data training AUC ranges from 0.7897118 to 0.8467412. All 24 candidates have mean validation AUC above 0.50. [full `shared-tuning.csv`; planned @tbl-model-overview]
-2. Mean validation CBI ranges from 0.013750 to 0.483750. Mean 10% omission ranges from 0.4097222 to 0.4652778, or 40.97%-46.53%. Do not reuse the WQP omission range here. [full `shared-tuning.csv`]
-3. AICc ranges from 681.9324152 to 897.7131588, and complexity ranges from 5 to 26 coefficients. [full `shared-tuning.csv`]
+| Partition | Validation AUC | 10th-percentile omission | Validation CBI |
+|---|---:|---:|---:|
+| 1 | 0.690 | 0% | 0.742 |
+| 2 | 0.460 | 62.50% | −0.005 |
+| 3 | 0.638 | 88.89% | 0.045 |
+| 4 | 0.687 | 12.50% | 0.877 |
 
-### Paragraph 2: selected candidate and alternatives
-
-1. Selected shared-input configuration: linear features, regularization multiplier 3, and 6 nonzero coefficients. [planned @tbl-model-overview]
-2. It ties for the lowest mean 10% omission, 0.4097222, and has the highest CBI among those tied candidates, 0.414750. Its mean validation AUC is 0.6187146. [planned @tbl-model-overview; full `shared-tuning.csv`]
-3. The highest validation AUC and CBI occur together for LQH/0.5: AUC 0.6452059, CBI 0.483750, omission 0.4375000, 21 coefficients, AICc 764.1585140, and delta AICc 82.2260988. It is not the selected model because its omission is higher. [full `shared-tuning.csv`]
-4. The minimum-AICc candidate is LQ/1.5: AICc 681.9324152, AUC 0.6254197, CBI 0.121000, omission 0.4097222, and 6 coefficients. The selected L/3 model has AICc 684.1413037 and delta AICc 2.2088885. [full `shared-tuning.csv`; planned @tbl-model-overview]
-5. Do not state that the selected shared-input model has the highest AUC overall or falls within two AICc units of the minimum. Its selection follows the current omission/CBI rule, not the older prose description of an AICc filter.
-
-## 11. Shared-Input MaxEnt Spatial Validation and Responses
-
-### Paragraph 1: mean performance
-
-1. Mean validation AUC 0.6187146, SD 0.1086029; full-data training AUC 0.7936971. Normally write validation AUC 0.619 (SD 0.109). [planned @tbl-model-overview]
-2. Mean 10% omission 0.4097222, SD 0.4182839, or 40.97% with SD 41.83 percentage points. State this large fold variation directly. [planned @tbl-model-overview]
-3. Mean validation CBI 0.414750, SD 0.4595914, normally 0.415 (SD 0.460). [planned @tbl-model-overview]
-
-### Paragraph 2: partition results, in order
-
-1. Partition 1, 9 test occurrences and 5,786 backgrounds: AUC 0.6900833, omission 0%, CBI 0.742. [planned @tbl-model-folds; planned @fig-model-fold-performance]
-2. Partition 2, 8 test occurrences and 406 backgrounds: AUC 0.4597990, omission 62.50%, CBI -0.005. [planned @tbl-model-folds]
-3. Partition 3, 9 test occurrences and 2,621 backgrounds: AUC 0.6379530, omission 88.8888889%, CBI 0.045. [planned @tbl-model-folds]
-4. Partition 4, 8 test occurrences and 1,187 backgrounds: AUC 0.6870229, omission 12.50%, CBI 0.877. [planned @tbl-model-folds]
-5. Describe fold ranges: AUC 0.4597990-0.6900833, omission 0%-88.89%, and CBI -0.005 to 0.877. Note the weak partition-2 AUC and high omission in partitions 2 and 3 without introducing a causal explanation. [planned @fig-model-fold-performance]
-
-### Paragraph 3: responses shown by the selected linear model
-
-1. Salinity response decreases across the displayed occurrence range 18.4459095-24.8871841. Turbidity response increases across 5.7542496-13.2200012. [planned @fig-shared-responses]
-2. Temperature response decreases slightly across 25.5553055-29.2096977 degrees C. Recruitment response increases across 0.4131181-0.8869888 in its supplied index scale. Chlorophyll-a response decreases across 4.5030012-18.2342834 in the supplied concentration scale. [planned @fig-shared-responses]
-3. Dissolved oxygen is an input but has no retained nonzero coefficient in this selected fit, so it is absent from the five numeric response panels. There is also a sand-category coefficient. Do not describe the model as using only the five plotted variables. [planned @fig-shared-responses; saved model coefficients]
-4. These type-2 response curves also use the helper's cloglog scale, unlike the logistic map. Describe directions and curve shape without treating the numerical scores as equivalent to the raster histogram. [planned @fig-shared-responses]
-5. No saved null-model evaluation was located for this shared-input fit. Do not transfer the WQP null p-values to it.
-
-## 12. Shared-Input MaxEnt Predicted Suitability
-
-### Paragraph 1: full-domain distribution
-
-1. Domain: 31,708 finite 100 m cells or 317.08 km2. Logistic scores range from 0.0260026 to 0.7800173. [planned @tbl-suitability-summary; planned @fig-shared-suitability]
-2. Mean 0.3356610, SD 0.2027158, median 0.3534197, first quartile 0.1262381, and third quartile 0.4924227. [planned @tbl-suitability-summary]
-3. Keep these full-domain values separate from the paired-domain distribution used for HSI histograms below. [planned @tbl-suitability-summary; planned @tbl-hsi-distributions]
-
-### Paragraph 2: full-domain classes
-
-1. Low: 10,352 cells, 103.52 km2, 32.6479122%. [planned @tbl-suitability-classes]
-2. Intermediate-low: 7,375 cells, 73.75 km2, 23.2591144%. [planned @tbl-suitability-classes]
-3. Intermediate: 10,586 cells, 105.86 km2, 33.3858963%. [planned @tbl-suitability-classes]
-4. Intermediate-high: 3,395 cells, 33.95 km2, 10.7070771%. [planned @tbl-suitability-classes]
-5. High: 0 cells and 0%. This follows from the saved maximum score of 0.7800173, below 0.80. Do not omit this category from a five-class comparison table merely because its count is zero. [planned @tbl-suitability-classes]
-6. Describe relatively higher scores toward eastern East Bay and central Escambia Bay, with lower scores in southwestern Pensacola Bay and the upper bay portions of the domain. Keep these map observations separate from numerical zonal comparisons, which were not produced. [planned @fig-shared-suitability]
-
-## 13. HSI and Shared-Input MaxEnt: Common-Domain Distributions
-
-### Paragraph 1: establish the paired domain
-
-1. State that all following comparison percentages use 31,460 cells or 314.60 km2 with values in both models. The continuous and classified paired counts are both 31,460 for these saved rasters. [planned @tbl-hsi-agreement]
-2. Reiterate that the comparison uses the supplied-raster MaxEnt, not WQP MaxEnt. Equal numeric class intervals provide a common descriptive display, while the HSI and MaxEnt scores retain different model meanings. [planned @fig-shared-model-maps]
-
-### Paragraph 2: compare the distributions on those same cells
-
-1. Paired-domain HSI: range 0.0115659-0.9047825, mean 0.3876856, SD 0.1561164, median 0.3913379, first quartile 0.2780040, and third quartile 0.4815596. [planned @tbl-hsi-distributions; planned @fig-shared-histograms]
-2. Paired-domain MaxEnt: range 0.0260026-0.7800173, mean 0.3357545, SD 0.2027696, median 0.3538461, first quartile 0.1261219, and third quartile 0.4923910. These differ slightly from the unpaired domain summaries. Use these paired values for the histogram comparison. [planned @tbl-hsi-distributions; planned @fig-shared-histograms]
-3. HSI low class: 3,822 cells (12.1487603%); shared-input MaxEnt low class: 10,267 cells (32.6350922%). [planned @tbl-hsi-class-counts]
-4. HSI intermediate-low: 12,598 cells (40.0445010%); MaxEnt intermediate-low: 7,301 cells (23.2072473%). [planned @tbl-hsi-class-counts]
-5. HSI intermediate: 12,784 cells (40.6357279%); MaxEnt intermediate: 10,522 cells (33.4456453%). [planned @tbl-hsi-class-counts]
-6. HSI intermediate-high: 1,555 cells (4.9427845%); MaxEnt intermediate-high: 3,370 cells (10.7120153%). [planned @tbl-hsi-class-counts]
-7. HSI high: 701 cells (2.2282263%); MaxEnt high: 0 cells (0%). [planned @tbl-hsi-class-counts]
-8. Describe the histogram's broader MaxEnt distribution toward lower scores and the HSI concentration in the middle intervals, using identical 0.05 bins and the same paired cells. Do not infer calibration, ecological equivalence, or predictive accuracy from this distributional comparison alone. [planned @fig-shared-histograms]
-
-## 14. HSI and Shared-Input MaxEnt: Agreement and Spatial Differences
-
-### Paragraph 1: class agreement and continuous association
-
-1. Exact class agreement: 11,424 of 31,460 cells, 36.3127781%, reported as 36.31%. [planned @tbl-hsi-agreement; planned @tbl-hsi-cross-tab]
-2. Within one class, including exact matches: 25,701 cells, 81.6942149%, reported as 81.69%. This includes 14,277 cells exactly one class apart and 5,759 cells more than one class apart. [planned @tbl-hsi-agreement; planned @tbl-hsi-cross-tab]
-3. Higher HSI class: 12,051 cells, 38.3057851%. Higher MaxEnt class: 7,985 cells, 25.3814367%. These two groups plus the 11,424 exact matches exhaust the paired domain. [planned @tbl-hsi-agreement]
-4. Continuous Spearman rho is 0.4160033, normally 0.416. Keep rank correlation distinct from class agreement and from the fraction of cells assigned to a high class. [planned @tbl-hsi-agreement]
-5. Optional continuous-difference detail, if the Results needs it: Pearson r = 0.4057913; mean HSI minus MaxEnt = +0.0519312; mean absolute score difference = 0.1643921; root mean square difference = 0.2061364; fraction within 0.10 score units = 0.4127146, or 41.27%. These describe differences between two model outputs. Do not label them prediction errors against ecological truth. [planned @tbl-hsi-agreement]
-
-### Paragraph 2: spatial difference map
-
-1. Define the displayed sign in the result caption or nearby text: HSI class minus shared-input MaxEnt class. Negative values indicate a higher MaxEnt class, positive values a higher HSI class, and zero the same class. [planned @fig-shared-class-differences]
-2. Describe the broad map pattern: HSI classes are higher through much of southwestern Pensacola Bay and parts of central East Bay, while MaxEnt classes are higher through parts of central/lower Escambia Bay and toward the eastern end of East Bay. Do not attach bay-level percentages because no zonal table was produced. [planned @fig-shared-class-differences; planned @fig-shared-model-maps]
-3. State that zero means the same five-class interval. It does not require identical continuous scores. [planned @tbl-hsi-cross-tab; planned @fig-shared-class-differences]
-4. Do not reuse the old 27.54% exact agreement, 73.38% within-one agreement, 31,774-cell denominator, or rho 0.273. Those were the earlier WQP-versus-HSI comparison, not this controlled-input comparison.
-
-## 15. Summary of Major Results
-
-### Final paragraph: synthesize the findings in the same order as the section
-
-1. Coverage: 11,946 retained records from 25,665 raw observations, represented by 286 finite parameter-bin means. Chlorophyll-a is excluded only from WQP MaxEnt. [@tbl-data-summary; @fig-monitoring-coverage]
-2. Environmental surfaces: final repeated mean MAEs are 0.431 mg/L for dissolved oxygen, 2.490 ppt for salinity, 0.745 in the recorded turbidity units, and 0.988 degrees C for temperature. [@tbl-ipdw-validation]
-3. WQP model: LQH/0.5, 34 occurrences and 10,000 backgrounds, mean validation AUC 0.703, omission 11.46%, CBI 0.289, and 324.55 km2 of predictions. The null comparison gives p = 0.000344 for AUC, p = 0.0434 for omission, and p = 0.2156 for CBI. [planned @tbl-model-overview; planned @tbl-wqp-null; planned @fig-wqp-suitability]
-4. Shared-input model: L/3, the same 34 occurrences and 10,000 backgrounds, mean validation AUC 0.619, omission 40.97%, CBI 0.415, and 317.08 km2 of predictions. [planned @tbl-model-overview; planned @fig-shared-suitability]
-5. Shared-input agreement with the HSI: 314.60 km2 paired, 36.31% exact class agreement, 81.69% within one class, and Spearman rho 0.416. [planned @tbl-hsi-agreement; planned @fig-shared-class-differences]
-6. End with the observed variation among spatial partitions and the remaining differences between model surfaces. Leave claims of model superiority, causal environmental effects, restoration success, and recommendations to Discussion.
-
-## Final reporting checks before revising the visible prose
-
-- Keep 1,847 raw chlorophyll-a records, 11 WQP candidates with AUC <=0.50, current CBI values, both model identities, and the new agreement denominator consistent across paragraphs, tables, figures, and slides.
-- Keep the WQP full-domain class counts, shared-input full-domain counts, and paired-domain counts in separate tables or clearly labeled panels.
-- Use the current evidence figures rather than the older November 22 map exports for the final model comparison. The original report's disabled figure generators and absent RDS placeholders remain untouched.
-- The existing @tbl-hsi-comparison placeholder lists continuous metrics, while the new main comparison needs class agreement and rank correlation. The old @fig-hsi-comparison caption uses a different subtraction direction. When those visible outputs are eventually connected, use the planned references above or revise their captions and contents together.
-- The visible Results still cites an undefined @tbl-raster-summary. Its required source CSV exists. Registering that table is a later output-connection task, not a change made to the analysis code here.
-- Do not introduce importance percentages, an independent shared-input null test, externally validated restoration accuracy, or an unverified HSI component-equivalence claim.
+- Partition 2 omitted five of eight presences and had the lowest AUC. Partition 3 omitted eight of nine presences. The saved null evaluation covers WQP MaxEnt only.
+- Sources [selected-models.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-models.csv),
+  [selected-model-folds.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-model-folds.csv),
+  and [model-fold-performance.png](../4-tables-and-figures/figs/results-2026-11-30/model-fold-performance.png).
 -->
 
 
+## ME-SI Spatial Validation
+
+Mean validation AUC for ME-SI wasw 0.619 ± 0.109 (mean ± SD), meant 10% omission was 40.97%, and mean CBI was 0.415 ± 0.460. 
 
 
+<!--
+## Shared-Input MaxEnt Response Patterns
 
-## MaxEnt Model Tuning and Selection
+- Five type-2 cloglog curves cover the occurrence-value ranges. The fit also retains a sand-category coefficient. Dissolved oxygen was supplied as an input and has no retained nonzero coefficient.
 
-Overall, the models performed moderately at best with 16 of the 24 candidate models having $\bar{AUC} \le 0.50$. Across the 24 candidate models, training AUC ranged from 0.747 to 0.863, while mean validation AUC ranged from 0.460 to 0.703. Mean validation Continuous Boyce Index (CBI) ranged from −0.353 to 0.334, and mean 10th-percentile omission rates ranged from 0.115 to 0.250. AICc values ranged from 677.70 to 693.66, with model complexity ranging from 3 to 14 nonzero coefficients.
+| Predictor | Range at occurrence locations | Fitted response |
+|---|---|---|
+| Salinity | 18.446–24.887 | Decreases |
+| Turbidity | 5.754–13.220 | Increases |
+| Water temperature | 25.555–29.210 °C | Decreases slightly |
+| Oyster recruitment | 0.413–0.887 in the supplied index | Increases |
+| Chlorophyll-a | 4.503–18.234 in the supplied concentration scale | Decreases |
 
-The selected model used linear, quadratic, and hinge (LQH) features with a regularization multiplier of 0.5 [@tbl-maxent-selection]. This configuration achieved the highest mean validation AUC (0.703 ± 0.136 SD) and tied for the lowest mean 10th-percentile omission rate (0.115 ± 0.091 SD). Its mean validation CBI was 0.093 ± 0.525 SD, with a training AUC of 0.862.
+- Sources [response-curve-audit.csv](../4-tables-and-figures/tables/results-2026-11-30/response-curve-audit.csv),
+  [comp_response_plots.png](../4-tables-and-figures/figs/comp_response_plots.png),
+  and [comp_me_final_model.rds](../2-data/models/comp_me_final_model.rds).
+-->
 
-LQHP with a regularization multiplier of 0.5 achieved the same mean omission rate (0.115), with a slightly lower mean validation AUC (0.697) and CBI (0.046). The highest validation CBI (0.334) occurred with LQHP at a regularization multiplier of 1.0.
+<!--
+## Shared-Input MaxEnt Predicted Suitability
 
-The lowest AICc (677.70) was achieved by the LQ configuration with a regularization multiplier of 0.5. This model had a mean validation AUC of 0.520 and CBI of −0.253, compared with 0.703 and 0.093, respectively, for the selected LQH model.
+- 31,708 finite 100 m cells (317.08 km²). Logistic scores range from 0.026 to 0.780. Mean 0.336, SD 0.203, median 0.353, and middle 50% 0.126–0.492.
+- The map shows higher scores toward eastern East Bay and parts of central and lower Escambia Bay. Lower scores occur in much of southwestern Pensacola Bay and the upper bays.
 
+| Score interval | Cells | Area (km²) | Share of domain |
+|---|---:|---:|---:|
+| 0–<0.20 | 10,352 | 103.52 | 32.65% |
+| 0.20–<0.40 | 7,375 | 73.75 | 23.26% |
+| 0.40–<0.60 | 10,586 | 105.86 | 33.39% |
+| 0.60–<0.80 | 3,395 | 33.95 | 10.71% |
+| 0.80–1.00 | 0 | 0.00 | 0% |
 
+- Sources [suitability-summary.csv](../4-tables-and-figures/tables/results-2026-11-30/suitability-summary.csv),
+  [full-domain-class-counts.csv](../4-tables-and-figures/tables/results-2026-11-30/full-domain-class-counts.csv),
+  and [shared-maxent-suitability.png](../4-tables-and-figures/figs/results-2026-11-30/shared-maxent-suitability.png).
+-->
 
-```{r}
-#| label: tbl-maxent-selection
-#| tbl-cap: "Performance of the leading candidate MaxEnt configurations."
-#| echo: false
-#| warning: false
-#| eval: true
+<!--
+## HSI and Shared-Input MaxEnt Distributions on Paired Cells
 
-maxent_tuning <- read.csv(
-  here("4-tables-and-figures", "tables", "maxent_tuning_results.csv")
-)
+- 31,460 cells (314.60 km²) with both predictions. Both histograms use these cells and a bin width of 0.05. HSI scores are concentrated in the two middle intervals below 0.60. Shared-input MaxEnt has a wider spread and more cells below 0.20.
 
-maxent_tuning_table <- maxent_tuning %>%
-  arrange(or.10p.avg, desc(cbi.val.avg)) %>%
-  slice_head(n = 10) %>%
-  transmute(
-    `Feature Class` = fc,
-    `Regularization Multiplier` = rm,
-    `Validation AUC (Mean)` = sprintf("%.3f", auc.val.avg),
-    `Validation AUC (s.d.)` = sprintf("%.3f", auc.val.sd),
-    `Omission Rate (Mean)` = sprintf("%.3f", or.10p.avg),
-    `Omission Rate (s.d.)` = sprintf("%.3f", or.10p.sd),
-    `Validation CBI (Mean)` = sprintf("%.3f", cbi.val.avg),
-    `Validation CBI (s.d.)` = sprintf("%.3f", cbi.val.sd),
-    `Delta AICc` = sprintf("%.2f", delta.AICc)
-  )
+| Model | Range | Mean | SD | Median | Middle 50% |
+|---|---|---:|---:|---:|---|
+| HSI | 0.012–0.905 | 0.388 | 0.156 | 0.391 | 0.278–0.482 |
+| Shared-input MaxEnt | 0.026–0.780 | 0.336 | 0.203 | 0.354 | 0.126–0.492 |
 
-kable(
-  maxent_tuning_table,
-  booktabs = TRUE,
-  align = c("l", "r", "r", "r", "r", "r","r","r","r", "c")
-)
-```
+| Score interval | HSI cells (%) | Shared-input MaxEnt cells (%) |
+|---|---:|---:|
+| 0–<0.20 | 3,822 (12.15%) | 10,267 (32.64%) |
+| 0.20–<0.40 | 12,598 (40.04%) | 7,301 (23.21%) |
+| 0.40–<0.60 | 12,784 (40.64%) | 10,522 (33.45%) |
+| 0.60–<0.80 | 1,555 (4.94%) | 3,370 (10.71%) |
+| 0.80–1.00 | 701 (2.23%) | 0 (0%) |
 
+- Sources [shared-domain-distributions.csv](../4-tables-and-figures/tables/results-2026-11-30/shared-domain-distributions.csv),
+  [shared-domain-class-counts.csv](../4-tables-and-figures/tables/results-2026-11-30/shared-domain-class-counts.csv),
+  and [shared-histograms.png](../4-tables-and-figures/figs/results-2026-11-30/shared-histograms.png).
+-->
 
-<!-- 
-## Environmental-Variable Influence -->
+<!--
+## HSI and Shared-Input MaxEnt Agreement
 
-
-
-```{r}
-#| label: fig-variable-importance
-#| fig-cap: "Relative contribution and permutation importance of environmental predictors in the selected MaxEnt model."
-#| fig-width: 9
-#| fig-height: 6
-#| echo: false
-#| warning: false
-#| eval: false
-
-variable_importance <- readRDS(
-  here("2-data", "models", "maxent_variable_importance.rds")
-)
-
-importance_long <- variable_importance %>%
-  pivot_longer(
-    cols = c(contribution, permutation_importance),
-    names_to = "metric",
-    values_to = "importance"
-  ) %>%
-  mutate(
-    metric = recode(
-      metric,
-      contribution = "Contribution",
-      permutation_importance = "Permutation importance"
-    ),
-    variable = fct_reorder(variable, importance, .fun = max)
-  )
-
-ggplot(
-  importance_long,
-  aes(
-    x = importance,
-    y = variable,
-    fill = metric
-  )
-) +
-  geom_col(position = "dodge") +
-  scale_fill_manual(values = c("#2166AC", "#B2182B")) +
-  labs(
-    x = "Importance (%)",
-    y = NULL,
-    fill = NULL
-  ) +
-  theme_minimal() +
-  theme(panel.grid.major.y = element_blank())
-```
-
-```{r}
-#| label: fig-response-curves
-#| fig-cap: "Response curves for environmental predictors included in the selected MaxEnt model."
-#| fig-width: 10
-#| fig-height: 7
-#| echo: false
-#| warning: false
-#| eval: false
-
-response_curves <- readRDS(
-  here("2-data", "models", "maxent_response_curves.rds")
-)
-
-ggplot(
-  response_curves,
-  aes(
-    x = value,
-    y = suitability
-  )
-) +
-  geom_line(color = "#2166AC", linewidth = 0.8) +
-  facet_wrap(~variable, scales = "free_x") +
-  labs(
-    x = "Environmental value",
-    y = "Predicted suitability"
-  ) +
-  theme_minimal()
-```
-<!-- 
-## Predicted Oyster Habitat Suitability -->
-
-
-
-
-
-
-
-```{r}
-#| label: fig-maxent-suitability
-#| fig-cap: "Predicted Eastern oyster habitat suitability from the selected MaxEnt model."
-#| fig-width: 10
-#| fig-height: 5
-#| echo: false
-#| warning: false
-#| eval: false
-
-maxent_suitability <- readRDS(
-  here("2-data", "models", "maxent_suitability.rds")
-)
-
-suitability_values <- getValues(maxent_suitability)
-suitability_values <- suitability_values[!is.na(suitability_values)]
-
-old_par <- par(
-  mfrow = c(1, 2),
-  mar = c(4, 4, 3, 5)
-)
-
-raster::plot(
-  maxent_suitability,
-  col = hcl.colors(100, "YlGn"),
-  zlim = c(0, 1),
-  main = "Predicted habitat suitability",
-  axes = FALSE,
-  box = FALSE
-)
-
-hist(
-  suitability_values,
-  breaks = 30,
-  col = "#66A61E",
-  border = "white",
-  main = "Distribution of predictions",
-  xlab = "Predicted suitability"
-)
-
-par(old_par)
-```
-<!-- 
-## Comparison with the Existing HSI -->
+- Of 31,460 paired cells, 11,424 (36.31%) have the same class, 14,277 (45.38%) are exactly one class apart, and 5,759 (18.31%) are more than one class apart. The within-one total, including exact matches, is 25,701 cells (81.69%).
+- HSI has the higher class in 12,051 cells (38.31%). Shared-input MaxEnt has the higher class in 7,985 (25.38%). All 701 cells in the highest HSI class fall in the middle MaxEnt class (0.40–<0.60).
+- Continuous-score Spearman rho 0.416 and Pearson r 0.406. Mean HSI minus MaxEnt score difference +0.052, mean absolute difference 0.164, and 41.27% within 0.10 score units.
+- The difference map shows HSI class minus shared-input MaxEnt class. Positive values cluster across much of southwestern Pensacola Bay and parts of central East Bay. Negative values occur in parts of central and lower Escambia Bay and toward eastern East Bay. Zero indicates the same score interval.
+- Sources [hsi-shared-maxent-agreement.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-agreement.csv),
+  [hsi-shared-maxent-class-cross-tab.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-class-cross-tab.csv),
+  [shared-class-differences.png](../4-tables-and-figures/figs/results-2026-11-30/shared-class-differences.png),
+  and [shared-suitability-maps.png](../4-tables-and-figures/figs/results-2026-11-30/shared-suitability-maps.png).
+-->
 
 
 
@@ -1115,10 +710,16 @@ ggplot(
   ) +
   theme_minimal()
 ```
-<!-- 
-## Summary of Major Results -->
+<!--
+## Summary of Major Results
 
+- Across the four spatial partitions, WQP had higher AUC in three. Its omission was lower in partitions 2 and 3, higher in partition 1, and tied in partition 4. Shared-input MaxEnt had higher CBI in three of the four partitions.
+- The WQP map covers 7.47 km² more than the full shared-input MaxEnt map. More than half of the WQP domain scored below 0.20, compared with roughly a third of the full shared-input domain.
+- Among cells where the HSI and shared-input MaxEnt assigned different classes, the HSI class was higher in about 60% of cases.
+- Sources [selected-model-folds.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-model-folds.csv),
+  [suitability-summary.csv](../4-tables-and-figures/tables/results-2026-11-30/suitability-summary.csv),
+  [full-domain-class-counts.csv](../4-tables-and-figures/tables/results-2026-11-30/full-domain-class-counts.csv),
+  and [hsi-shared-maxent-agreement.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-agreement.csv).
+-->
 
-
-
-<!-- Numerical notes and output references are in the rebuilt outline at the start of Results. -->
+d

@@ -163,7 +163,7 @@ For all parameters, the data was heavily skewed spatially, with the majority of 
 ```{r}
 #| label: tbl-data-summary
 #| tbl-cap: "Summary of raw and processed warm-season water-quality data by environmental parameter."
-#| echo: true
+#| echo: false
 #| warning: false
 
 wq_summary <- tibble::tribble(
@@ -582,7 +582,7 @@ The selected model used linear, quadratic, and hinge (LQH) features with a regul
 LQHP with a regularization multiplier of 0.5 achieved the same mean omission rate (0.115), with a slightly lower mean validation AUC (0.697) and CBI (0.273). The highest validation CBI (0.525) occurred with LQHP at a regularization multiplier of 1.0. The lowest AICc (677.70) was achieved by the LQ configuration with a regularization multiplier of 0.5. This model had a mean validation AUC of 0.520 and CBI of −0.234.
 
 ## 6. WQP MaxEnt Spatial Validation
-
+<!-- 
 ### Paragraph 1: average performance
 
 1. Report mean validation AUC 0.7029550, SD 0.1360014, normally 0.703 (SD 0.136). State the full-data training AUC of 0.8624309 separately. [planned @tbl-model-overview; existing `maxent_cross_validation_summary.csv`]
@@ -761,11 +761,7 @@ LQHP with a regularization multiplier of 0.5 achieved the same mean omission rat
 - Use the current evidence figures rather than the older November 22 map exports for the final model comparison. The original report's disabled figure generators and absent RDS placeholders remain untouched.
 - The existing @tbl-hsi-comparison placeholder lists continuous metrics, while the new main comparison needs class agreement and rank correlation. The old @fig-hsi-comparison caption uses a different subtraction direction. When those visible outputs are eventually connected, use the planned references above or revise their captions and contents together.
 - The visible Results still cites an undefined @tbl-raster-summary. Its required source CSV exists. Registering that table is a later output-connection task, not a change made to the analysis code here.
-- Do not introduce importance percentages, an independent shared-input null test, externally validated restoration accuracy, or an unverified HSI component-equivalence claim.
--->
-
-
-
+- Do not introduce importance percentages, an independent shared-input null test, externally validated restoration accuracy, or an unverified HSI component-equivalence claim. -->
 
 
 ## MaxEnt Model Tuning and Selection

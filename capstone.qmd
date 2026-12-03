@@ -48,6 +48,8 @@ execute:
 
 {{< include 5-report/_3-results.qmd >}}
 
+{{< include 5-report/_4-discussion.qmd >}}
+
 # References
 
 ::: {#refs}

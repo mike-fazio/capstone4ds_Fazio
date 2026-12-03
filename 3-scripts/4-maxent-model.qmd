@@ -403,11 +403,11 @@ sequential method that uses cross-validation results by selecting models with th
 
 ```{r}
 #| label: select-final-model
-#| 
-res <- eval.results(eval_models)
 
-# first removes settings with NA values for omission rate.
-# then model with lowest 10% ommission rate followed by max cbi score in case of tie
+
+eval_models <- readRDS(here::here(file.path(model_directory, "me_model_eval.rds")))
+
+res <- eval.results(eval_models)
 
 optimal <- res %>%
   filter(!is.na(or.10p.avg)) %>%
@@ -423,28 +423,13 @@ model_seq <- eval.models(eval_models)[[model_id]]
 best_model <- optimal
 final_model <- model_seq
 
-data <- eval.occs(eval_models)[, names(predictors), drop = FALSE]
+plot(
+  model_seq,
+  type = "logistic",
+  ylab = "Predicted suitability",
+  main = "WQP MaxEnt Response Curves"
+)
 
-curve_vars <- names(data)[
-  vapply(names(data), function(variable) {
-    is.numeric(data[[variable]]) &&
-      any(grepl(variable, names(model_seq$betas), fixed = TRUE))
-  }, logical(1))
-]
-
-response_plots <- lapply(curve_vars, function(variable) {
-  ENMeval::evalplot.respCurve(
-    model_seq,
-    data,
-    var = variable,
-    type = 2
-  )
-})
-
-response_plots_fig <- patchwork::wrap_plots(response_plots, ncol = 3)
-
-
-response_plots_fig
 
 ```
 

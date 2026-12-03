@@ -70,8 +70,6 @@ Writing outline: Discussion
    - Evaluate sensitivity to thinning, background definition, interpolation, normalization, and class thresholds. External or nested validation would help distinguish model selection performance from prediction accuracy.
 -->
 
-In progress...
-
 <!--
 Suggested fixes: Discussion
 

@@ -1,88 +1,22 @@
 # Discussion
 
-In progress...
+Occurrence-based MaxEnt predictions provide an empirical and alternative perspective to oyster habitat suitability within the Pensacola Bay System, providing a complimentary assessment that can be used in conjunction with the HSI when planning oyster restoration activities. The two models in this study addressed the separate questions posed earlier in the paper. The WQP model demonstrates that publicly available water quality data sets can be used to relatively easily generate species suitability assessments using the MaxEnt framework. The shared-input model demonstrates that the MaxEnt framework generates a raster surface that is in relative agreement with the HSI model framework. 
 
-<!--
-## Study Expectations and Comparison Scope
+The results show that the ME-WQP had a higher mean AUC and lower 10% omission, while the ME-SI had a higher CBI. Although, the variation among the spatial partitions requires limited confidence in prediction accuracy across the study area. Both models were fit using only 34 oyster presence locations, which could have contributed to the variation due to small test samples being sensitive to individual records. The ME-WQP null model comparison demonstrates the fit performs better than random, however the results never reached any levels of significance. 
 
-- The Introduction expected high agreement and a smoother MaxEnt surface. The paired comparison yielded 36.31% exact class agreement, 81.69% agreement within one class, and Spearman rho 0.416. The study specified no numerical definition of high agreement and reported no quantitative smoothness comparison.
-- WQP MaxEnt used four water-quality surfaces built for this project plus sediment and recruitment. Shared-input MaxEnt used seven supplied environmental rasters, including chlorophyll-a. The HSI used rule-based suitability scores and weights followed by min-max normalization. MaxEnt fitted associations between mapped occurrences and background conditions.
-- The HSI Methods lists a 2021 oyster-distribution layer, which is absent from the seven shared-input MaxEnt predictors. The normalized HSI source raster's metadata records the min-max transformation. Inclusion of the 2021 layer in the final raster and its overlap with the MaxEnt occurrence data remain unverified.
-- Sources Introduction, Methods,
-  [selected-models.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-models.csv),
-  [hsi-shared-maxent-agreement.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-agreement.csv),
-  [shared-suitability-maps.png](../4-tables-and-figures/figs/results-2026-11-30/shared-suitability-maps.png),
-  and [normalized_suitability.tif.xml](../2-data/hsm/normalized_suitability.tif.xml).
--->
+Moreover, the data preparation and interpolation may have led to the model variability due to over generalization. The IPDW accurately accounted for land barriers in data interpolation, supporting it's appropriateness for such applications. However, while MAE results in the sensitivity analysis suggested little variation on model tuning parameters, visually the surfaces swung varied drastically between broad gradients and extreme local influence. The problem here is that broad gradients are likely to be more representative of natural systems, where it is easily understood that aquatic environments do not naturally contain such drastic extremes outside of extraneous inputs. Additionally, uneven monitoring coverage and long-term seasonal means limit representation of local conditions and short-term extremes, further leading to overly generalized predictor surfaces. This is reinforced when viewing the observed values in relation to the predicted value in the same location, in which the values were routinely over low values and under predicted high values for all predictors [@fig-ipdw-prediction-slope]. 
 
-<!--
-## Monitoring Coverage and Interpolation
+![IPDW Observed vs Predicted Slopes.](4-tables-and-figures/figs/ipdw-observed-predicted.png){#fig-ipdw-prediction-slope width="75%"}
 
-- WQP monitoring was concentrated in Pensacola and Escambia bays, with fewer observations in East and Blackwater bays. Chlorophyll-a had 25 finite bin means compared with 58–68 for each of the four retained WQP water-quality predictors. Chlorophyll-a remained available as a supplied raster for the shared-input fit.
-- The project synthesized May–October observations from 2005–2024, with averaging by year, station, and 2 km bin after IQR screening. The 100 m water-quality grids represent interpolated warm-season averages. The inputs do not resolve event-scale conditions such as short periods of low dissolved oxygen.
-- Inverse path distance weighting follows aquatic paths around land barriers such as Garcon Point. At the selected power of 0.25 and range of 10 km, repeated-validation mean absolute errors were 0.431 mg/L for dissolved oxygen, 2.490 ppt for salinity, 0.745 in the recorded turbidity scale, and 0.988 °C for water temperature.
-- The full-coverage salinity setting with the lowest MAE (power 0.50, 10 km) improved MAE by about 0.00012 ppt. The overall minimum was 2.397 ppt at power 3.00 and 5 km, with 96.12% mean coverage. Turbidity's 58 valid pairs out of 61 rows match the 58 bins with finite observed means.
-- WQP recruitment relied on ten source-site estimates. Held-out MAE was 5.510 in the source index, against a site range of 0–14.76. Methods attributes the data to Arnold (2017) through PPBEP. The layer metadata leaves the index units undocumented.
-- Sources Methods,
-  [water-quality-coverage.csv](../4-tables-and-figures/tables/results-2026-11-30/water-quality-coverage.csv),
-  [ipdw-validation-audit.csv](../4-tables-and-figures/tables/results-2026-11-30/ipdw-validation-audit.csv),
-  [environmental-raster-summary.csv](../4-tables-and-figures/tables/results-2026-11-30/environmental-raster-summary.csv),
-  [stats_oys_rec.rds](../2-data/models/stats_oys_rec.rds), and `fig-monitoring-coverage` in Results.
--->
+## Model agreement and disagreement
 
-<!--
-## MaxEnt Performance and Geographic Variation
+The fitted models were in mixed agreement with the literature regarding predictor contributions to suitability. For instance, both models show'd the most suitable salinity falling within the range given by (@Pollack2012) who used an optimum of 15ppt and considered most favorable range to be between 10-20ppt. ME-WQP had salinity suitability contribution peak at 15.6 ppt before beginning to decline. SI-ME was in agreement, showing suitability declining as salinity increases to 20ppt and beyond. Similarly, both models were in agreement with water temperatures impact on oyster habitat suitability. ME-WQP had a sharp increase from 27.0°C to 27.25°C before leveling off at just under a suitability score of 0.75, while ME-SI had a relatively consistent score of roughly 0.75 across the entire range of temperature values. Both models water temperature were within the favorable 20-30°C range described by (@barnes2007). Counter-intuitively, both models agreed that suitability increased with turbidity, even though the differed drastically in the range of suitability. At first thought, one would think that increased turbidity would be poor for oyster habitat suitability, a point made in (@pollack2012) who regard higher turbidity could be a proxy to suspended food, but also recognizing that increased sedimentation could cause smothering. On the contrary, dissolved oxygen was in stark contrast to literature, where (@geselbracht2024) assigned any values above 4 mg/L as optimal. In ME-WQP the model showed suitability sharply declining as the DO increased, directly contradicting the previous study. ME-SI did not include dissolved oxygen as a non-zero coefficient and thus suggested that there was no effect on suitability. Finally, further investigation is needed for oyster recruitment, as the two models disagreed on the effect with ME-WQP showing a positive relationship with suitability, and ME-SI showing a negative relationship. This could be a result of the interpolation practices in which the oyster recruitment data was created. 
 
-| Selected model | Features and multiplier | Mean validation AUC (SD) | Mean 10th-percentile omission (SD) | Mean validation CBI (SD) |
-|---|---|---:|---:|---:|
-| WQP | LQH, 0.5 | 0.703 (0.136) | 11.46% (9.10 percentage points) | 0.289 (0.342) |
-| Shared-input | L, 3 | 0.619 (0.109) | 40.97% (41.83 percentage points) | 0.415 (0.460) |
+Overall, the models showed a slight positive correlation in suitability rankings, though there are still substantial differences. Further, these results indicate that there is high levels of overall agreement between the two models, however they do not indicate which model is more accurate. The maxent models proved very poor at predicting suitable locations where oyster presence was not known, where the HSI is not as vulnerable to the same spatial bias. Conversely, the HSI is subject to input bias that can be introduced by the user who determines the parameter value ranges, the suitability scores, and their respective weighting. Thus, it should be noted that oyster occurrence data and HSI suitability scores can drastically alter the outcomes. 
 
-- WQP had higher mean AUC and lower mean omission. Shared-input MaxEnt had higher mean CBI and much greater variation in omission. Its validation AUC was 0.460 in partition 2, with five of eight occurrences omitted. Partition 3 omitted eight of nine.
-- Both models used 34 mapped occurrences and 10,000 background points. Each held-out partition contained eight or nine presences, so one miss changes fold omission by 11.11–12.50 percentage points. Held-out background counts varied from 432 to 5,706 for WQP and from 406 to 5,786 for shared-input MaxEnt.
-- Tuning and performance reporting used the same four geographic partitions. Selection minimized mean omission and broke ties by higher CBI. The selected WQP and shared-input fits were 13.59 and 2.21 AICc units above their respective minima.
-- WQP's 100-iteration null comparison gave one-sided p = 0.000344 for higher AUC, 0.0434 for lower omission, and 0.216 for CBI. AUC and omission met the 0.05 threshold. The saved null comparison covers WQP only.
-- Sources [selected-models.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-models.csv),
-  [selected-model-folds.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-model-folds.csv),
-  [wqp-null-summary.csv](../4-tables-and-figures/tables/results-2026-11-30/wqp-null-summary.csv),
-  and [model-fold-performance.png](../4-tables-and-figures/figs/results-2026-11-30/model-fold-performance.png).
--->
+## Future Considerations
 
-<!--
-## Fitted Environmental Responses
+While the work here demonstrates potential for use of maxent modeling as a complimentary tool in restoration planning and decision making, there are areas that future work could help increase the usefulness of such analysis. Testing the sensitivity of model outcomes and candidate site locations by changing interpolation parameters, occurence and water quality data thinning processes, and suitability class boundaries. If models perform consistently, much more confidence could be put forth when using such methods in real decision making. Further, exploring the effect of environmental extremes and seasonality would be of benefit since large shifts in conditions throughout time could ultimately lead to habitat failure. Finally, further agreement and disagreement studies could examine where both models agree of high and/or low suitability. If models can consistently agree on highly suitable or unsuitable locations, site selection could be potentially narrowed with relative ease. 
 
-- Fitted turbidity responses increased over the occurrence ranges in both models. Recruitment declined in WQP and increased in the shared-input fit, on different source index scales. WQP salinity peaked near 15.60 ppt within its plotted 13.52–16.61 ppt range. Shared-input salinity declined over its higher plotted range of 18.45–24.89.
-- WQP temperature rose and then leveled off, while shared-input temperature declined slightly. The WQP dissolved-oxygen curve declined, and the shared-input fit retained no dissolved-oxygen term. Its chlorophyll-a curve declined.
-- The response curves represent fitted associations over occurrence-value ranges and use cloglog scores. The suitability maps use logistic scores. The curves did not measure physiological limits or site-level restoration outcomes.
-- Sediment classes are mud, muddy sand, and sand. The shared-input fit retained a sand-category term. Depth was outside both fitted predictor sets.
-- Sources Methods,
-  [response-curve-audit.csv](../4-tables-and-figures/tables/results-2026-11-30/response-curve-audit.csv),
-  [response_plots.png](../4-tables-and-figures/figs/response_plots.png),
-  [comp_response_plots.png](../4-tables-and-figures/figs/comp_response_plots.png), and the two saved models.
--->
+ 
 
-<!--
-## Suitability Maps and HSI Agreement
-
-- WQP predicted over 324.55 km², with 53.01% of its domain below 0.20. Shared-input MaxEnt predicted over 317.08 km², with 32.65% below 0.20. Both maps show relatively higher scores toward eastern East Bay and lower scores in upper parts of the bay system.
-- On 314.60 km² of paired cells, the HSI scored higher by class in 38.31% of cells, shared-input MaxEnt scored higher in 25.38%, and they matched in 36.31%. In all 701 paired cells in the highest HSI interval, shared-input MaxEnt scored in the middle interval.
-- Exact and within-one agreement use five equal-width score intervals. Within-one agreement includes exact matches. Spearman rho compares the rankings of the continuous scores.
-- Higher HSI classes are visible across much of southwestern Pensacola Bay and parts of central East Bay. Higher MaxEnt classes occur in parts of central and lower Escambia Bay and toward eastern East Bay. These are visual patterns from the paired class-difference map. No bay-specific agreement percentages were calculated.
-- Sources [suitability-summary.csv](../4-tables-and-figures/tables/results-2026-11-30/suitability-summary.csv),
-  [full-domain-class-counts.csv](../4-tables-and-figures/tables/results-2026-11-30/full-domain-class-counts.csv),
-  [hsi-shared-maxent-agreement.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-agreement.csv),
-  [hsi-shared-maxent-class-cross-tab.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-class-cross-tab.csv),
-  and [shared-class-differences.png](../4-tables-and-figures/figs/results-2026-11-30/shared-class-differences.png).
--->
-
-<!--
-## Field Evidence and Restoration Outcomes
-
-- The response data are mapped reef occurrences. The background points represent available environmental conditions. Thinning reduced 443 mapped locations to 35, and both fits used 34 locations after predictor coverage filtering.
-- The maps estimate relative suitability on cells with usable predictor coverage. The five score intervals are descriptive. The model comparison measured consistency between the two surfaces on paired cells, and spatial validation measured performance on held-out occurrences and background.
-- The study did not independently measure site-level restoration outcomes such as post-restoration recruitment, survival, or reef persistence. The completed model evaluations did not propagate uncertainty from the interpolated water-quality layers.
-- Sources Methods,
-  [selected-model-folds.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-model-folds.csv),
-  [suitability-summary.csv](../4-tables-and-figures/tables/results-2026-11-30/suitability-summary.csv),
-  and [hsi-shared-maxent-agreement.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-agreement.csv).
--->

@@ -30,7 +30,7 @@ Writing outline: Conclusion
    - Identify independent field evaluation and improved input coverage as the immediate next steps. Do not introduce new analysis results, unverified biological thresholds, or new predictor rankings in the conclusion.
 -->
 
-In progress...
+Overall, MaxEnt modeling shows promise for use as a suitability modeling technique within the PBS, and has already shown great success in other similar systems. In the meantime, priority should be given to increased field observations, better monitoring coverage, and expanded occurrence monitoring. Model sensitivity, data thinning, and interpolation techniques should also be improved before using MaxEnt in making strong location based recommendations.
 
 <!--
 Suggested fixes: Conclusion

@@ -126,17 +126,10 @@ For all parameters, the data was heavily skewed spatially, with the majority of 
 ```{r}
 #| label: tbl-data-summary
 #| tbl-cap: "Summary of raw and processed warm-season water-quality data by environmental parameter."
-#| echo: true
+#| echo: false
 #| warning: false
 
-wq_summary <- tibble::tribble(
-  ~Parameter,      ~`Raw observations`, ~`Raw stations`, ~`Retained observations`, ~`Retained stations`, ~`Spatial bins`,
-  "Chlorophyll-a",   1847,                54,              666,                      48,                   27,
-  "Dissolved Oxygen",6261,                169,             3010,                     145,                  68,
-  "Salinity",        6994,                159,             3400,                     135,                  67,
-  "Turbidity",       3402,                146,             1429,                     122,                  61,
-  "Temperature",     7161,                169,             3441,                     145,                  68
-)
+wq_summary <- read.csv(here::here("4-tables-and-figures", "tables", "wq-summary.csv"))
 
 knitr::kable(
   wq_summary,
@@ -145,57 +138,10 @@ knitr::kable(
   digits = 0,
   format.args = list(big.mark = ",", scientific = FALSE)
 )
+
 ```
 
-```{r}
-#| label: fig-monitoring-coverage
-#| fig-cap: "Spatial distribution of monitoring stations represented in each raw water-quality dataset."
-#| fig-width: 10
-#| fig-height: 8
-#| echo: false
-#| warning: false
-
-monitoring_sites <- imap_dfr(
-  raw_data,
-  \(data, parameter) {
-    data %>%
-      dplyr::select(Location_Identifier, geometry) %>%
-      dplyr::filter(!is.na(Location_Identifier)) %>%
-      dplyr::group_by(Location_Identifier) %>%
-      dplyr::slice(1) %>%
-      dplyr::ungroup() %>%
-      dplyr::mutate(parameter = parameter)
-  }
-) %>%
-  st_as_sf() %>%
-  st_transform(st_crs(study_area))
-
-ggplot() +
-  geom_sf(
-    data = study_area,
-    fill = "grey95",
-    color = "grey45",
-    linewidth = 0.25
-  ) +
-  geom_sf(
-    data = monitoring_sites,
-    color = "#2166AC",
-    size = 0.7,
-    alpha = 0.65
-  ) +
-  facet_wrap(~parameter, ncol = 2) +
-  labs(
-    x = NULL,
-    y = NULL
-  ) +
-  theme_minimal() +
-  theme(
-    panel.grid = element_blank(),
-    axis.text = element_blank(),
-    strip.text = element_text(face = "bold")
-  )
-```
-
+![Spatial distribution of monitoring stations represented in each raw water-quality dataset.](4-tables-and-figures/figs/monitoring-sites.png){#fig-monitoring-coverage width="100%"}
 
 Monitoring data spanned from 2001 to 2024. Spatially, all monitoring data was heavily concentrated to the Central and Northern Pensacola and Escambia Bays. Available monitoring data for East Bay and Blackwater Bay were very limited for all predictor variables. Chlorophyll-a had the poorest WQP data coverage for the selected study area and timeline and was ultimately removed from the WQP MaxEnt model [@fig-monitoring-coverage].   
 
@@ -203,6 +149,7 @@ Monitoring data spanned from 2001 to 2024. Spatially, all monitoring data was he
 
 Each parameter (save for chlorophyll-a) was interpolated into predicted surface rasters using an inverse-path distance weighting algorithm. To ensure the highest accuracy was achieved, a sensitivy analysis was conducted on each parameter model using 36 distance-power/range combinations, which were in turn evaluated across five random five-fold spatial partitions. Powers ranged from 0.25 to 3.00, and  maximum range values evaluated were 5, 10, 15, and 20 km (@fig-ipdw-sensitivity). In all test predictors, the MAE range was small and as such a max range of 10km and distance power of 0.25 was selected to ensure consistency across predictor surfaces. 
 
+![IPDW parameter sensitivity analysis.](4-tables-and-figures/figs/ipdw-sensitivity.png){#fig-ipdw-sensitivity width="100%"}
 
 ### Dissolved Oxygen
 
@@ -224,118 +171,21 @@ Mean MAE for the water temperature sensitivity analysis ranged from 0.978 to 1.1
 
 ```{r}
 #| label: tbl-ipdw-validation
-#| tbl-cap: "Selected IPDW parameters and repeated spatial cross-validation performance. Values in parentheses are standard deviations across random spatial partitions."
+#| tbl-cap: "Selected IPDW parameters and repeated spatial cross-validation performance with standard deviations. "
 #| echo: false
 #| warning: false
 
-validation_summary <- imap_dfr(
-  model_stats,
-  \(stats, parameter) {
-    selected_power <- stats$dist_power[[1]]
-    selected_range <- stats$max_range[[1]]
-
-    repeated_results <- sensitivity_results[[parameter]]$summary %>%
-      filter(
-        near(dist_power, selected_power),
-        max_range == selected_range
-      ) %>%
-      slice(1)
-
-    tibble(
-      Parameter = parameter,
-      Units = parameter_units[[parameter]],
-      `Mean MAE ± SD` = sprintf(
-        "%.3f ± %.3f",
-        repeated_results$mean_MAE,
-        repeated_results$sd_MAE
-      ),
-      `Mean RMSE ± SD` = sprintf(
-        "%.3f ± %.3f",
-        repeated_results$mean_RMSE,
-        repeated_results$sd_RMSE
-      ),
-      `Mean bias` = sprintf(
-        "%.3f",
-        repeated_results$mean_Bias
-      ),
-      `Mean coverage` = scales::percent(
-        repeated_results$mean_coverage,
-        accuracy = 0.1
-      )
-    )
-  }
-)
+validation_summary <- read.csv(here::here("4-tables-and-figures", "tables", "ipdw-validation.csv"))
 
 kable(
   validation_summary,
   booktabs = TRUE,
   align = c("l", "l", "r", "r", "r", "r", "r", "r")
 )
-```
-
-```{r}
-#| label: fig-environmental-rasters
-#| fig-cap: "Final IPDW prediction surfaces used as environmental inputs for habitat-suitability modeling. Each panel uses its own measurement scale."
-#| fig-width: 10
-#| fig-height: 8
-#| echo: false
-#| warning: false
-
-tmap::tmap_mode("plot")
-
-my_bbox <- sf::st_bbox(study_area)
-
-raster_maps <- purrr::imap(
-  raster_results,
-  \(raster_layer, parameter) {
-    parameter_label <- paste0(
-      parameter, " (", parameter_units[[parameter]], ")"
-    )
-
-    tmap::tm_basemap("Esri.WorldGrayCanvas") +
-      tmap::tm_shape(raster_layer, bbox = my_bbox) +
-      tmap::tm_raster(
-        col_alpha = 0.85,
-        col.scale = tmap::tm_scale_continuous(
-          values = "scico.imola",
-          limits = NA,
-          value.na = "transparent"
-        ),
-        col.legend = tmap::tm_legend(
-          title = parameter_label,
-          title.fontface = 2,
-          position = tmap::tm_pos_out(
-            "center", "bottom", pos.h = "CENTER"
-          ),
-          orientation = "landscape",
-          na.show = FALSE,
-          show = TRUE
-        )
-      ) +
-      tmap::tm_layout(
-        frame = TRUE,
-        inner.margins = c(0.2, 0.2, 0.2, 0.2)
-      ) +
-      tmap::tm_title(
-        parameter,
-        fontface = 2,
-        position = tmap::tm_pos_out(
-          "center", "top",
-          pos.h = "left",
-          pos.v = "BOTTOM"
-        )
-      ) +
-      tmap::tm_compass(type = "8star", size = 3)
-  }
-)
-
-p_map <- tmap::tmap_arrange(raster_maps, ncol = 2, nrow = 2)
-
-p_map
-
-tmap::tmap_save(p_map, here::here("4-tables-and-figures", "maps", "Prediction_Rasters.png"))
 
 ```
+
+!["Final IPDW prediction surfaces used as environmental inputs for suitability models."](4-tables-and-figures/figs/Prediction_Rasters.png){#fig-environmental-rasters width="75%"}
 
 ## Oyster Occurrence and Background Data
 
@@ -392,40 +242,14 @@ The null model (NM) performed slightly worse than ME-WQP having a mean AUC of 0.
 #| tbl-cap: "Comparison of the selected WQP MaxEnt model with the null models."
 #| echo: false
 
-wqp_null_table <- read.csv(
-  here::here(
-    "4-tables-and-figures", "tables", "results-2026-11-30",
-    "wqp-null-summary.csv"
-  )
-) %>%
-  filter(statistic %in% c("emp.mean", "null.mean", "null.sd", "zscore", "pvalue")) %>%
-  dplyr::select(statistic, auc.val, or.10p, cbi.val) %>%
-  tidyr::pivot_longer(-statistic, names_to = "metric") %>%
-  tidyr::pivot_wider(names_from = statistic, values_from = value) %>%
-  transmute(
-    `Validation metric` = recode(
-      metric,
-      auc.val = "AUC",
-      or.10p = "10th-percentile omission",
-      cbi.val = "Continuous Boyce Index"
-    ),
-    `WQP MaxEnt` = if_else(
-      metric == "or.10p", sprintf("%.2f%%", 100 * emp.mean), sprintf("%.3f", emp.mean)
-    ),
-    `Null mean` = if_else(
-      metric == "or.10p", sprintf("%.2f%%", 100 * null.mean), sprintf("%.3f", null.mean)
-    ),
-    `Null SD` = if_else(
-      metric == "or.10p",
-      sprintf("%.2f percentage points", 100 * null.sd),
-      sprintf("%.3f", null.sd)
-    ),
-    z = sprintf("%.3f", zscore),
-    p = sprintf("%.3g", pvalue)
-  )
+wqp_null_table <- read_csv(here::here("4-tables-and-figures", "tables", "wqp_null_table.csv"))
 
 knitr::kable(wqp_null_table, booktabs = TRUE, align = "lrrrrr")
+
 ```
+
+
+
 
 #### ME-WQP Response Patterns
 
@@ -484,9 +308,9 @@ The model fit five out of six provided predictors to type-2 logistic curves cove
 
 #### ME-SI Predicted Suitability 
 
-The logistic relative suitability scores ranged from 0.026 to 0.780. The mean ± SD was 0.336 ± 0.203, and the median value was 0.353. The inner 50% of data fell between 0.126 and 0.492. When classified into 5 equal interval classes, most modeled suitability fell within the Low through Intermediate classes. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 – 0.39), Intermediate (0.40 – 0.59), Intermediate-High (0.60 – 0.79), and High (≥ 0.80); the percentages of coverage were 32.65%, 23.26%, 33.39%, 10.71%, and 0.00%, respectively. The highest predictions were located in the eastern and southeastern Escambia Bay, which fell within the Intermediate-High classification. Additionally, a narrow band on Intermediate-High classificatoin  occured allong the eastern margin of lower Escambia Bay. Intermediate suitability region extended across central East Bay and portions of central and lower Escambia Bay. Most of Blackwater Bay fell within the Intermediate-Low classification. Finally, upper Escambia Bay, most of southwestern Pensacola Bay, and norhtern Blackwater Bay all fell within Low classification [@fig-habitat-suitability-classified-hsi]. 
+The logistic relative suitability scores ranged from 0.026 to 0.780. The mean ± SD was 0.336 ± 0.203, and the median value was 0.353. The inner 50% of data fell between 0.126 and 0.492. When classified into 5 equal interval classes, most modeled suitability fell within the Low through Intermediate classes. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 – 0.39), Intermediate (0.40 – 0.59), Intermediate-High (0.60 – 0.79), and High (≥ 0.80); the percentages of coverage were 32.65%, 23.26%, 33.39%, 10.71%, and 0.00%, respectively. The highest predictions were located in the eastern and southeastern Escambia Bay, which fell within the Intermediate-High classification. Additionally, a narrow band on Intermediate-High classificatoin  occured allong the eastern margin of lower Escambia Bay. Intermediate suitability region extended across central East Bay and portions of central and lower Escambia Bay. Most of Blackwater Bay fell within the Intermediate-Low classification. Finally, upper Escambia Bay, most of southwestern Pensacola Bay, and norhtern Blackwater Bay all fell within Low classification [@fig-habitat-suitability-classified-si]. 
 
-![ME-SI Model Suitability Predictions.](4-tables-and-figures/maps/habitat-suitability-classified-me-si.png){#fig-habitat-suitability-classified-hsi width="75%"}
+![ME-SI Model Suitability Predictions.](4-tables-and-figures/maps/habitat-suitability-classified-me-si.png){#fig-habitat-suitability-classified-si width="75%"}
 
 ### Habitiat Suitability Index Suitability
 
@@ -496,7 +320,7 @@ The normalized HSI suitability scores ranged from 0.012 to 0.905. The mean ± SD
 
 ## HSI and Shared-Input MaxEnt Comparison
 
-There was exact suitability classification agreement between the two compared modeling approaches in 36.3% of the study area. 45.4% of the area fell within one classifcation of each other, making a total of 81.7% being within-one-class agreement. The remaining 18.3% fell outside of one class. HSI was more favorable in classification assigning a higher class to 38.3% of the area versus MaxEnt which assigned a higher class to just 25.4% of the study area. Both correlation metrics suggest modest agreement with the Spearman rho = 0.414 and the Pearson r =  0.406. Mean difference (HSI - MaxEnt) was 0.052, mean absolute difference was 0.164, root mean square difference was 0.206, and 41.3% of all cell values were within 0.1 suitability units [@tbl-hsi-tbl-hsi-comparison]. Overall, model prediction agreement was generally positive, but predictions deviated substantially from equal at either extreme [@fig-hsi-scatter] . 
+There was exact suitability classification agreement between the two compared modeling approaches in 36.3% of the study area. 45.4% of the area fell within one classifcation of each other, making a total of 81.7% being within-one-class agreement. The remaining 18.3% fell outside of one class. HSI was more favorable in classification assigning a higher class to 38.3% of the area versus MaxEnt which assigned a higher class to just 25.4% of the study area. Both correlation metrics suggest modest agreement with the Spearman rho = 0.414 and the Pearson r =  0.406. Mean difference (HSI - MaxEnt) was 0.052, mean absolute difference was 0.164, root mean square difference was 0.206, and 41.3% of all cell values were within 0.1 suitability units [@tbl-hsi-comparison]. Overall, model prediction agreement was generally positive, but predictions deviated substantially from equal at either extreme [@fig-hsi-scatter] . 
 
 ```{r}
 #| label: tbl-hsi-comparison
@@ -513,16 +337,206 @@ knitr::kable(
 )
 ```
 
-![HSI VS MaxEnt Suitability Comparison Plot]((4-tables-and-figures/figures/hsi-scatter.png){#fig-hsi-scatter width="75%"})
+![HSI vs MaxEnt Suitability Comparison Plot.](4-tables-and-figures/figs/hsi-scatter.png){#fig-hsi-scatter width="75%"}
 
 Model agreement was located predominately in northern Escambia Bay, southern portions of Blackwater Bay, and a ring of agreement in central East Bay. Max Ent was highly favored in the extreme easter portions of East Bay and portions of central Escambia Bay. The HSI was highly favorable in the central portion of central East bay, with modest to high favorability occuring throughout Pensacola Bay [@fig-hsi-comparison]. 
 
 ![HSI vs MaxEnt Suitability Comparison.](4-tables-and-figures/maps/habitat-favorabilty-comparison.png){#fig-hsi-comparison width="75%"}
 
+## Summary 
+
+Across the four spatial partitions, WQP-ME had higher AUC in three, it's omission was lower in partitions 2 and 3, higher in partition 1, and tied in partition 4. ME-SI had higher CBI in three of the four partitions. ME-WQP had more than half the study area scored below 0.20 ("Low Suitability") compared to roughly a third of ME-SI falling within the Low classification. Between the HSI and ME-SI ~82% of the study area was within-one-class agreement, and finally, in areas where the HSI and ME-SI disagreed, the HSI ranked suitability higher ~60% of the time. 
+
+<!-- 
+THESE CODE CHUNKS ONLY NEED TO BE RUN ONCE. LOAD DATA FROM DISK TO SAVE RENDER TIME
+
+```{r}
+#| label: fig-monitoring-coverage-source
+#| fig-cap: "Spatial distribution of monitoring stations represented in each raw water-quality dataset."
+#| fig-width: 10
+#| fig-height: 8
+#| echo: false
+#| warning: false
+
+monitoring_sites <- imap_dfr(
+  raw_data,
+  \(data, parameter) {
+    data %>%
+      dplyr::select(Location_Identifier, geometry) %>%
+      dplyr::filter(!is.na(Location_Identifier)) %>%
+      dplyr::group_by(Location_Identifier) %>%
+      dplyr::slice(1) %>%
+      dplyr::ungroup() %>%
+      dplyr::mutate(parameter = parameter)
+  }
+) %>%
+  st_as_sf() %>%
+  st_transform(st_crs(study_area))
+
+monitoring_sites <- ggplot() +
+  geom_sf(
+    data = study_area,
+    fill = "grey95",
+    color = "grey45",
+    linewidth = 0.25
+  ) +
+  geom_sf(
+    data = monitoring_sites,
+    color = "#2166AC",
+    size = 0.7,
+    alpha = 0.65
+  ) +
+  facet_wrap(~parameter, ncol = 2) +
+  labs(
+    x = NULL,
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_blank(),
+    strip.text = element_text(face = "bold")
+  ) 
+
+ggplot2::ggsave(
+  filename = "monitoring-sites.png",
+  path = here::here("4-tables-and-figures", "figs"),
+  plot = monitoring_sites,
+  width = 10,
+  height = 8,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+```
 
 
 ```{r}
-#| label: fig-hsi-comparison-source
+#| label: tbl-ipdw-validation-source
+#| tbl-cap: "Selected IPDW parameters and repeated spatial cross-validation performance. Values in parentheses are standard deviations across random spatial partitions."
+#| echo: false
+#| warning: false
+
+validation_summary <- imap_dfr(
+  model_stats,
+  \(stats, parameter) {
+    selected_power <- stats$dist_power[[1]]
+    selected_range <- stats$max_range[[1]]
+
+    repeated_results <- sensitivity_results[[parameter]]$summary %>%
+      filter(
+        near(dist_power, selected_power),
+        max_range == selected_range
+      ) %>%
+      slice(1)
+
+    tibble(
+      Parameter = parameter,
+      Units = parameter_units[[parameter]],
+      `Mean MAE ± SD` = sprintf(
+        "%.3f ± %.3f",
+        repeated_results$mean_MAE,
+        repeated_results$sd_MAE
+      ),
+      `Mean RMSE ± SD` = sprintf(
+        "%.3f ± %.3f",
+        repeated_results$mean_RMSE,
+        repeated_results$sd_RMSE
+      ),
+      `Mean bias` = sprintf(
+        "%.3f",
+        repeated_results$mean_Bias
+      ),
+      `Mean coverage` = scales::percent(
+        repeated_results$mean_coverage,
+        accuracy = 0.1
+      )
+    )
+  }
+)
+
+write.csv(validation_summary, here::here("4-tables-and-figures", "tables", "ipdw-validation.csv"))
+
+kable(
+  validation_summary,
+  booktabs = TRUE,
+  align = c("l", "l", "r", "r", "r", "r", "r", "r")
+)
+```
+
+```{r}
+#| label: tbl-data-summary-source
+#| tbl-cap: "Summary of raw and processed warm-season water-quality data by environmental parameter."
+#| echo: false
+#| warning: false
+
+wq_summary <- tibble::tribble(
+  ~Parameter,      ~`Raw observations`, ~`Raw stations`, ~`Retained observations`, ~`Retained stations`, ~`Spatial bins`,
+  "Chlorophyll-a",   1847,                54,              666,                      48,                   27,
+  "Dissolved Oxygen",6261,                169,             3010,                     145,                  68,
+  "Salinity",        6994,                159,             3400,                     135,                  67,
+  "Turbidity",       3402,                146,             1429,                     122,                  61,
+  "Temperature",     7161,                169,             3441,                     145,                  68
+)
+
+write.csv(wq_summary, here::here("4-tables-and-figures", "tables", "wq-summary.csv"))
+
+knitr::kable(
+  wq_summary,
+  booktabs = TRUE,
+  align = c("l", "r", "r", "r", "r", "r"),
+  digits = 0,
+  format.args = list(big.mark = ",", scientific = FALSE)
+)
+```
+
+```{r}
+#| label: tbl-wqp-null-comparison-source
+#| tbl-cap: "Comparison of the selected WQP MaxEnt model with the null models."
+#| echo: false
+
+wqp_null_table <- read.csv(
+  here::here(
+    "4-tables-and-figures", "tables", "results-2026-11-30",
+    "wqp-null-summary.csv"
+  )
+) %>%
+  filter(statistic %in% c("emp.mean", "null.mean", "null.sd", "zscore", "pvalue")) %>%
+  dplyr::select(statistic, auc.val, or.10p, cbi.val) %>%
+  tidyr::pivot_longer(-statistic, names_to = "metric") %>%
+  tidyr::pivot_wider(names_from = statistic, values_from = value) %>%
+  transmute(
+    `Validation metric` = recode(
+      metric,
+      auc.val = "AUC",
+      or.10p = "10th-percentile omission",
+      cbi.val = "Continuous Boyce Index"
+    ),
+    `WQP MaxEnt` = if_else(
+      metric == "or.10p", sprintf("%.2f%%", 100 * emp.mean), sprintf("%.3f", emp.mean)
+    ),
+    `Null mean` = if_else(
+      metric == "or.10p", sprintf("%.2f%%", 100 * null.mean), sprintf("%.3f", null.mean)
+    ),
+    `Null SD` = if_else(
+      metric == "or.10p",
+      sprintf("%.2f percentage points", 100 * null.sd),
+      sprintf("%.3f", null.sd)
+    ),
+    z = sprintf("%.3f", zscore),
+    p = sprintf("%.3g", pvalue)
+  )
+
+write_csv(wqp_null_table, here::here("4-tables-and-figures", "tables", "wqp_null_table.csv"))
+
+
+knitr::kable(wqp_null_table, booktabs = TRUE, align = "lrrrrr")
+```
+
+
+```{r}
+#| label: hsi-comparison-map-source
+#| echo: false
 #| eval: false
 
 ### ONLY RUN ONCE AND THEN LOAD FROM DISK TO SAVE RENDER TIME ###
@@ -570,12 +584,10 @@ par(old_par)
 
 
 ```{r}
-#| label: fig-hsi-scatter-source
-#| fig-cap: "Relationship between shared-input MaxEnt and HSI suitability scores for a random sample of up to 20,000 paired cells. The dashed line indicates equal numerical scores."
-#| fig-width: 7
-#| fig-height: 6
+#| label: hsi-scatter-source
 #| echo: false
 #| warning: false
+#| eval: false
 
 ### ONLY RUN ONCE THEN LOAD OUTPUT FROM DISK FOR FASTER RENDERING ###
 
@@ -631,9 +643,10 @@ ggplot2::ggsave(
 ```
 
 ```{r}
-#| label: tbl-hsi-comparison-source
+#| label: hsi-comparison-source
 #| echo: false
 #| warning: false
+#| eval: false
 
 ### ONLY RUN ONCE THEN LOAD OUTPUT FROM DISK FOR FASTER RENDERING ###
 
@@ -705,18 +718,67 @@ knitr::kable(
 )
 ``` 
 
-<!--
-## Summary of Major Results
 
-- Across the four spatial partitions, WQP had higher AUC in three. Its omission was lower in partitions 2 and 3, higher in partition 1, and tied in partition 4. Shared-input MaxEnt had higher CBI in three of the four partitions.
-- The WQP map covers 7.47 km² more than the full shared-input MaxEnt map. More than half of the WQP domain scored below 0.20, compared with roughly a third of the full shared-input domain.
-- Among cells where the HSI and shared-input MaxEnt assigned different classes, the HSI class was higher in about 60% of cases.
-- Sources [selected-model-folds.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-model-folds.csv),
-  [suitability-summary.csv](../4-tables-and-figures/tables/results-2026-11-30/suitability-summary.csv),
-  [full-domain-class-counts.csv](../4-tables-and-figures/tables/results-2026-11-30/full-domain-class-counts.csv),
-  and [hsi-shared-maxent-agreement.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-agreement.csv).
--->
+```{r}
+#| label: fig-environmental-rasters-source
+#| echo: false
+#| warning: false
+#| eval: false
 
-## Summary 
+tmap::tmap_mode("plot")
 
-Across the four spatial partitions, WQP-ME had higher AUC in three, it's omission was lower in partitions 2 and 3, higher in partition 1, and tied in partition 4. ME-SI had higher CBI in three of the four partitions. ME-WQP had more than half the study area scored below 0.20 ("Low Suitability") compared to roughly a third of ME-SI falling within the Low classification. Between the HSI and ME-SI ~82% of the study area was within-one-class agreement, and finally, in areas where the HSI and ME-SI disagreed, the HSI ranked suitability higher ~60% of the time. 
+my_bbox <- sf::st_bbox(study_area)
+
+raster_maps <- purrr::imap(
+  raster_results,
+  \(raster_layer, parameter) {
+    parameter_label <- paste0(
+      parameter, " (", parameter_units[[parameter]], ")"
+    )
+
+    tmap::tm_basemap("Esri.WorldGrayCanvas") +
+      tmap::tm_shape(raster_layer, bbox = my_bbox) +
+      tmap::tm_raster(
+        col_alpha = 0.85,
+        col.scale = tmap::tm_scale_continuous(
+          values = "scico.imola",
+          limits = NA,
+          value.na = "transparent"
+        ),
+        col.legend = tmap::tm_legend(
+          title = parameter_label,
+          title.fontface = 2,
+          position = tmap::tm_pos_out(
+            "center", "bottom", pos.h = "CENTER"
+          ),
+          orientation = "landscape",
+          na.show = FALSE,
+          show = TRUE
+        )
+      ) +
+      tmap::tm_layout(
+        frame = TRUE,
+        inner.margins = c(0.2, 0.2, 0.2, 0.2)
+      ) +
+      tmap::tm_title(
+        parameter,
+        fontface = 2,
+        position = tmap::tm_pos_out(
+          "center", "top",
+          pos.h = "left",
+          pos.v = "BOTTOM"
+        )
+      ) +
+      tmap::tm_compass(type = "8star", size = 3)
+  }
+)
+
+p_map <- tmap::tmap_arrange(raster_maps, ncol = 2, nrow = 2)
+
+p_map
+
+tmap::tmap_save(p_map, here::here("4-tables-and-figures", "maps", "Prediction_Rasters.png"))
+
+```
+
+ -->

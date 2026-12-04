@@ -185,7 +185,7 @@ kable(
 
 ```
 
-!["Final IPDW prediction surfaces used as environmental inputs for suitability models."](4-tables-and-figures/figs/Prediction_Rasters.png){#fig-environmental-rasters width="75%"}
+!["Final IPDW prediction surfaces used as environmental inputs for suitability models."](4-tables-and-figures/maps/Prediction_Rasters.png){#fig-environmental-rasters width="75%"}
 
 ## Oyster Occurrence and Background Data
 

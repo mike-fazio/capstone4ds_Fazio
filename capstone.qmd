@@ -35,7 +35,7 @@ format:
       name: UWF Data Science M.S. Capstone
       formatting: review
       # model: 3p # Don't set a model with preprint
-      cite-style: number
+      cite-style: authoryear
 execute: 
   echo: false
   warning: false
@@ -49,6 +49,8 @@ execute:
 {{< include 5-report/_3-results.qmd >}}
 
 {{< include 5-report/_4-discussion.qmd >}}
+
+{{< include 5-report/_5-conclusion.qmd >}}
 
 # References
 

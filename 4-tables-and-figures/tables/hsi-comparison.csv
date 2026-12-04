@@ -1,0 +1,7 @@
+"Metric","Value"
+"Pearson correlation","0.406"
+"Spearman correlation","0.416"
+"Mean signed difference (HSI minus MaxEnt)","0.052"
+"Mean absolute difference","0.164"
+"Root mean square difference","0.206"
+"Cells within 0.10 suitability units","41.3%"

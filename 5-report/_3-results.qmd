@@ -343,16 +343,18 @@ Initial oyster presence data was heavily skewed and had to be thinned in order t
 
 ![Eastern oyster occurrences before and after spatial thinning, with background sampling points.](4-tables-and-figures/maps/occurrence_comparison.png){#fig-oyster-occurrences width="100%"}
 
-## Water Quality Portal MaxEnt Model Tuning and Selection
+## MaxEnt Modeling Results
 
-Overall, the Water Quality Portal MaxEnt Model (ME-WQP) performance was moderate with 11 of the 24 candidate models having $\bar{AUC} \le 0.50$. Across the 24 candidate models, training AUC ranged from 0.747 to 0.863, while mean validation AUC ranged from 0.460 to 0.703. Mean validation Continuous Boyce Index (CBI) ranged from −0.290 to 0.525, and mean 10th-percentile omission rates ranged from 0.115 to 0.250. AICc values ranged from 677.70 to 693.66, with model complexity ranging from 3 to 14 nonzero coefficients.
+### Water Quality Portal MaxEnt Model (ME-WQP)
+
+Overall, ME-WQP performance was moderate with 11 of the 24 candidate models having $\bar{AUC} \le 0.50$. Across the 24 candidate models, training AUC ranged from 0.747 to 0.863, while mean validation AUC ranged from 0.460 to 0.703. Mean validation Continuous Boyce Index (CBI) ranged from −0.290 to 0.525, and mean 10th-percentile omission rates ranged from 0.115 to 0.250. AICc values ranged from 677.70 to 693.66, with model complexity ranging from 3 to 14 nonzero coefficients.
 
 The selected model used linear, quadratic, and hinge (LQH) features with a regularization multiplier of 0.5 [@tbl-maxent-selection]. This configuration achieved the highest mean validation AUC (0.703 ± 0.136) and tied for the lowest mean 10th-percentile omission rate (0.115 ± 0.091). Its mean validation CBI was 0.289 ± 0.342, with a training AUC of 0.862.
 
 LQHP with a regularization multiplier of 0.5 achieved the same mean omission rate (0.115), with a slightly lower mean validation AUC (0.697) and CBI (0.273). The highest validation CBI (0.525) occurred with LQHP at a regularization multiplier of 1.0. The lowest AICc (677.70) was achieved by the LQ configuration with a regularization multiplier of 0.5. This model had a mean validation AUC of 0.520 and CBI of −0.234.
 
 
-### ME-WQP Spatial Validation by Partition
+#### ME-WQP Spatial Validation by Partition
 
 Performance across (ME-WQP) spatial folds also varied. Across the four partitions, partition 1 had the highest AUC (0.843), partiion 3 had the highest 10% Omission (22.22%) and partition 4 had the hiest CBI (0.766). Minimum-training-presence averaged 5.90% ± 6.84 (@tbl-wqp-validation-folds). 
 
@@ -381,7 +383,7 @@ wqp_validation_folds <- read.csv(
 knitr::kable(wqp_validation_folds, booktabs = TRUE, align = "lrrr")
 ```
 
-### ME-WQP Null Comparison
+#### ME-WQP Null Comparison
 
 The null model (NM) performed slightly worse than ME-WQP having a mean AUC of 0.532 ± 0.05 compared to 0.703. The 10% Omission was also much higher than ME-WQP at 32.15 ± 12.08%. Finally, the NM had a lower CBI than ME-WQP at 0.167±0.154 compared to 0.289 (@tbl-wqp-null-comparison). 
 
@@ -397,7 +399,7 @@ wqp_null_table <- read.csv(
   )
 ) %>%
   filter(statistic %in% c("emp.mean", "null.mean", "null.sd", "zscore", "pvalue")) %>%
-  select(statistic, auc.val, or.10p, cbi.val) %>%
+  dplyr::select(statistic, auc.val, or.10p, cbi.val) %>%
   tidyr::pivot_longer(-statistic, names_to = "metric") %>%
   tidyr::pivot_wider(names_from = statistic, values_from = value) %>%
   transmute(
@@ -425,210 +427,105 @@ wqp_null_table <- read.csv(
 knitr::kable(wqp_null_table, booktabs = TRUE, align = "lrrrrr")
 ```
 
-## ME-WQP Response Patterns
+#### ME-WQP Response Patterns
 
 - The type-2 cloglog curves vary one predictor at a time across its range at occurrence locations and average predictions over those locations. The five numeric panels omit categorical sediment. The fit retains 14 coefficients, including sediment-category terms.
 
-Modeled suitability had varied response depending on the the predictor. For DO the range was 5.90-6.71 mg/L and suitability ranged from 0.169 to 0.995. The response continually decreased as DO increased. Salinity had a range of 13.52–16.61 ppt and the suitability ranged from 0.446 to 0.817, increasing until roughly 15.50ppt before beginning to fall. Turbidity had a range of 1.89-2.99 NTU and suitability ranged from 0.433 to 0.911, gradually rising as turbidity increased before levelinmg off at roughly 2.8 NTU. Water temperature range was 26.96-28.48°C and the suitability score ranged from 0.496 to 0.703. The response curve sharply rose up from the minimum to roughtly 27.25°C before plateuing at the max score. Finally, Oyster recruitment values ranged from 3.96-7.45 and the suitability ranged from 0.540 to 0.788, the response curve gradually fell as oyster recruitment rose [@fig-wqp-response]. Sediment did not have a response curve as it was a categorical variable.   
+Modeled suitability had varied response depending on the the predictor. For DO the range was 5.90-6.71 mg/L and suitability ranged from 0.169 to 0.995. The response continually decreased as DO increased. Salinity had a range of 13.52–16.61 ppt and the suitability ranged from 0.446 to 0.817, increasing until roughly 15.50ppt before beginning to fall. Turbidity had a range of 1.89-2.99 NTU and suitability ranged from 0.433 to 0.911, gradually rising as turbidity increased before levelinmg off at roughly 2.8 NTU. Water temperature range was 26.96-28.48°C and the suitability score ranged from 0.496 to 0.703. The response curve sharply rose up from the minimum to roughtly 27.25°C before plateuing at the max score. Finally, Oyster recruitment values ranged from 3.96-7.45 and the suitability ranged from 0.540 to 0.788, the response curve gradually fell as oyster recruitment rose [@fig-wqp-response]. Sediment did not have a response curve as it was a categorical variable, however each category did recieve a suitability score. Mud recieved the highest score of 0.776, sand had the lowest score of 0.509, and muddy sand was in between with a score of 0.650.   
 
-![ME-WQP Predictor-Suitability Response Plots.](4-tables-and-figures/figs/wqp-response-plots.png){#fig-wqp-response width="100%"} 
-
-
-### ME-WQP Model Predicted Suitability
-
-The logistic relative suitability scores ranged from near 0 to 0.987. The Mean ± SD was 0.235 ± 0.220, and the median value was 0.171. The inner 50% of data fell between 0.019 adn 0.422. When classified into 5 equal interval classes, overall modeled suitability was poor [@fig-wqp-suitability]. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 - 0.39), Intermediate (0.40 - 0.59), Intermediate-High (0.60 - 0.79), and High (> 0.80); the percentage of coverages were: 53.01%, 19.49%, 21.27%, 6.02%, and 0.22%, respectively.  
-
-![ME-WQP Model Suitability Predictions.](4-tables-and-figures/figs/wqp-suitability.png){#fig-wqp-suitability width="100%"}
+![ME-WQP Response Plots.](4-tables-and-figures/figs/resp_curves_wqp.png){#fig-wqp-response width="75%"} 
 
 
-## Shared-Input MaxEnt Tuning and Selection
+#### ME-WQP Model Predicted Suitability
+
+The logistic relative suitability scores ranged from near 0 to 0.987. The Mean ± SD was 0.235 ± 0.220, and the median value was 0.171. The inner 50% of data fell between 0.019 adn 0.422. When classified into 5 equal interval classes, overall modeled suitability was poor. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 - 0.39), Intermediate (0.40 - 0.59), Intermediate-High (0.60 - 0.79), and High (> 0.80); the percentage of coverages were: 53.01%, 19.49%, 21.27%, 6.02%, and 0.22%, respectively. The highest suitability region occured in the very far eastern portion of East Bay near the mouth of East Bay River, Intermediate-High classification covered the remainder of that region into eastern and northeasten East Bay. Central Escambia and East Bays, along with southern Blackwater Bay were mixed between Intermediate and Intermediate-Low classifications. Low classifcation covered nearly all of Pensacola Bay, northern Escambia Bay, and northern Blackwater Bay  [@fig-wqp-suitability]. 
+
+![ME-WQP Model Suitability Predictions.](4-tables-and-figures/maps/wqp_classified_me_suitability.png){#fig-wqp-suitability width="75%"}
+
+
+### Shared-Input MaxEnt Model
 
 The MaxEnt Shared-Input Model (ME-SI) had seven environmental predictors includeing DO, Salinity, Turbidity, Water Temperature, Oyster Recruitment, Sediment, and Chlorophyll-a. Performance was less thant that of ME-WQP, but results were still moderate. There were 24 model candidates and the training AUC ranged from 0.790 to 0.847, with mean validation AUC 0.582 to 0.654, mean CBI was 0.014 to 0.484, and the mean 10% omission was 40.97$ to 46.53%. AICc ranged from 681.93 to 897.71 and non-zero coefficient counds ranged from 5 to 26. The selected model was a linear (L) model with rm = 3 with 6 non-zero coefficients retained. This model was tied for lowest omission (40.97%), but had the highest CBI (0.415) amoung those that were tied. AICc was 684.14 (ΔAICc 2.21). LQH with rm = 0.5 had the overall highest mean validation AUC (0.645) and CBI (0.484), with 42.75% omission and 21 retained non-zero coefficients. 
 
-<!--
-## Shared-Input MaxEnt Spatial Validation
+#### ME-SI Spatial Validation
 
-- Mean validation AUC 0.619 (SD 0.109), mean 10th-percentile omission 40.97% (SD 41.83 percentage points), and mean CBI 0.415 (SD 0.460). Full-data training AUC 0.794.
+Mean validation AUC for ME-SI wasw 0.619 ± 0.109 (mean ± SD), mean 10% omission was 40.97%, and mean CBI was 0.415 ± 0.460. The highest AUC was 0.69 in partion 1, which also had the lowest 10% omission rate (0%). The highest validation CBI was 0.877 for partion 4, which had an AUC slightly lower than that of partition 1 (0.687). The highest omission rate was in partition 3 (88.89%) and the lowest CBI was -0.005 in partion 2. Partition 2 omitted 5 out of 8 presences and partition 3 ommited 8 out of 9. All results can be seen in @tbl-si-validation-folds. 
 
-| Partition | Validation AUC | 10th-percentile omission | Validation CBI |
-|---|---:|---:|---:|
-| 1 | 0.690 | 0% | 0.742 |
-| 2 | 0.460 | 62.50% | −0.005 |
-| 3 | 0.638 | 88.89% | 0.045 |
-| 4 | 0.687 | 12.50% | 0.877 |
+```{r}
+#| label: tbl-si-validation-folds
+#| tbl-cap: "Spatial validation of the selected WQP MaxEnt model by partition."
+#| echo: false
 
-- Partition 2 omitted five of eight presences and had the lowest AUC. Partition 3 omitted eight of nine presences. The saved null evaluation covers WQP MaxEnt only.
-- Sources [selected-models.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-models.csv),
-  [selected-model-folds.csv](../4-tables-and-figures/tables/results-2026-11-30/selected-model-folds.csv),
-  and [model-fold-performance.png](../4-tables-and-figures/figs/results-2026-11-30/model-fold-performance.png).
--->
+wqp_validation_folds <- read.csv(
+  here::here(
+    "4-tables-and-figures", "tables", "results-2026-11-30",
+    "selected-model-folds.csv"
+  )
+) %>%
+  filter(model == "Shared") %>%
+  arrange(fold) %>%
+  transmute(
+    Partition = fold,
+    `Validation AUC` = sprintf("%.3f", auc.val),
+    `10th-percentile omission` = if_else(
+      or.10p == 0, "0%", sprintf("%.2f%%", 100 * or.10p)
+    ),
+    `Validation CBI` = sprintf("%.3f", cbi.val)
+  )
 
+knitr::kable(wqp_validation_folds, booktabs = TRUE, align = "lrrr")
+```
 
-## ME-SI Spatial Validation
+#### ME-SI Response Patterns
 
-Mean validation AUC for ME-SI wasw 0.619 ± 0.109 (mean ± SD), meant 10% omission was 40.97%, and mean CBI was 0.415 ± 0.460. 
+The model fit five out of six provided predictors to type-2 logistic curves covering the occurerence-value ranges. Salinity decreased in suitabilty between observed ranges of 18.45ppt to 24.89ppt with suitability scores ranging from 0.703 to 0.311. Suitability was positively relatied to turbidity, increased from .408 (5.75 NTU) to 0.617 (13.22 NTU). Water temperature descresed slightly from 0.549 (25.56°C) to 0.525 (29.21°C). Oyster recruitment increased suitabiltiy from a score of 0.377 at the recruitment index value of 0.413 to a maximum suitability score of 0.695 at recruitment index 0.887. Suitability decreased as chlorophyll-a values rose, from a score of 0.576 (4.503 ug/L) to 0.378 (18.234 ug/L). Bottom sediment had a suitability score of 0.506 for sand, 0.538 for muddy sand, and 0.538 for mud. Finally, dissolved oxygen was supplied as an input predictor, but did not retain a non zero coefficient. 
 
+![ME-SI Response Plots.](4-tables-and-figures/figs/resp_curves_si.png){#fig-si-response width="75%"} 
 
-<!--
-## Shared-Input MaxEnt Response Patterns
+#### ME-SI Predicted Suitability 
 
-- Five type-2 cloglog curves cover the occurrence-value ranges. The fit also retains a sand-category coefficient. Dissolved oxygen was supplied as an input and has no retained nonzero coefficient.
+The logistic relative suitability scores ranged from 0.026 to 0.780. The mean ± SD was 0.336 ± 0.203, and the median value was 0.353. The inner 50% of data fell between 0.126 and 0.492. When classified into 5 equal interval classes, most modeled suitability fell within the Low through Intermediate classes. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 – 0.39), Intermediate (0.40 – 0.59), Intermediate-High (0.60 – 0.79), and High (≥ 0.80); the percentages of coverage were 32.65%, 23.26%, 33.39%, 10.71%, and 0.00%, respectively. The highest predictions were located in the eastern and southeastern Escambia Bay, which fell within the Intermediate-High classification. Additionally, a narrow band on Intermediate-High classificatoin  occured allong the eastern margin of lower Escambia Bay. Intermediate suitability region extended across central East Bay and portions of central and lower Escambia Bay. Most of Blackwater Bay fell within the Intermediate-Low classification. Finally, upper Escambia Bay, most of southwestern Pensacola Bay, and norhtern Blackwater Bay all fell within Low classification [@fig-habitat-suitability-classified-hsi]. 
 
-| Predictor | Range at occurrence locations | Fitted response |
-|---|---|---|
-| Salinity | 18.446–24.887 | Decreases |
-| Turbidity | 5.754–13.220 | Increases |
-| Water temperature | 25.555–29.210 °C | Decreases slightly |
-| Oyster recruitment | 0.413–0.887 in the supplied index | Increases |
-| Chlorophyll-a | 4.503–18.234 in the supplied concentration scale | Decreases |
+![ME-SI Model Suitability Predictions.](4-tables-and-figures/maps/habitat-suitability-classified-me-si.png){#fig-habitat-suitability-classified-hsi width="75%"}
 
-- Sources [response-curve-audit.csv](../4-tables-and-figures/tables/results-2026-11-30/response-curve-audit.csv),
-  [comp_response_plots.png](../4-tables-and-figures/figs/comp_response_plots.png),
-  and [comp_me_final_model.rds](../2-data/models/comp_me_final_model.rds).
--->
+### Habitiat Suitability Index Suitability
 
-<!--
-## Shared-Input MaxEnt Predicted Suitability
+The normalized HSI suitability scores ranged from 0.012 to 0.905. The mean ± SD was 0.387 ± 0.156, and the median value was 0.390. The inner 50% of data fell between 0.278 and 0.481. When classified into 5 equal interval classes, most modeled suitability fell within the Intermediate-Low and Intermediate classes. For each of the classes: Low (< 0.20), Intermediate-Low (0.20–< 0.40), Intermediate (0.40–< 0.60), Intermediate-High (0.60–< 0.80), and High (≥ 0.80); the percentages of coverage were 12.25%, 40.22%, 40.43%, 4.89%, and 2.21%, respectively. The highest suitability was concentrated to the central East Bay area, which wa surrounded by Intermediate-High suitability. Intermediate suitability exened across a majoriy of central Pensacola and East Bays. Large portions of Blackwater Bay and northern East Bay fell withing the Intermediate-Low classification. Upper Escambia Bay contained the largest concentration of Low suitability [@fig-habitat-suitability-classified-hsi]. 
 
-- 31,708 finite 100 m cells (317.08 km²). Logistic scores range from 0.026 to 0.780. Mean 0.336, SD 0.203, median 0.353, and middle 50% 0.126–0.492.
-- The map shows higher scores toward eastern East Bay and parts of central and lower Escambia Bay. Lower scores occur in much of southwestern Pensacola Bay and the upper bays.
+![ME-SI Model Suitability Predictions.](4-tables-and-figures/maps/hsi_classified_suitability.png){#fig-habitat-suitability-classified-hsi width="75%"}
 
-| Score interval | Cells | Area (km²) | Share of domain |
-|---|---:|---:|---:|
-| 0–<0.20 | 10,352 | 103.52 | 32.65% |
-| 0.20–<0.40 | 7,375 | 73.75 | 23.26% |
-| 0.40–<0.60 | 10,586 | 105.86 | 33.39% |
-| 0.60–<0.80 | 3,395 | 33.95 | 10.71% |
-| 0.80–1.00 | 0 | 0.00 | 0% |
+## HSI and Shared-Input MaxEnt Comparison
 
-- Sources [suitability-summary.csv](../4-tables-and-figures/tables/results-2026-11-30/suitability-summary.csv),
-  [full-domain-class-counts.csv](../4-tables-and-figures/tables/results-2026-11-30/full-domain-class-counts.csv),
-  and [shared-maxent-suitability.png](../4-tables-and-figures/figs/results-2026-11-30/shared-maxent-suitability.png).
--->
-
-<!--
-## HSI and Shared-Input MaxEnt Distributions on Paired Cells
-
-- 31,460 cells (314.60 km²) with both predictions. Both histograms use these cells and a bin width of 0.05. HSI scores are concentrated in the two middle intervals below 0.60. Shared-input MaxEnt has a wider spread and more cells below 0.20.
-
-| Model | Range | Mean | SD | Median | Middle 50% |
-|---|---|---:|---:|---:|---|
-| HSI | 0.012–0.905 | 0.388 | 0.156 | 0.391 | 0.278–0.482 |
-| Shared-input MaxEnt | 0.026–0.780 | 0.336 | 0.203 | 0.354 | 0.126–0.492 |
-
-| Score interval | HSI cells (%) | Shared-input MaxEnt cells (%) |
-|---|---:|---:|
-| 0–<0.20 | 3,822 (12.15%) | 10,267 (32.64%) |
-| 0.20–<0.40 | 12,598 (40.04%) | 7,301 (23.21%) |
-| 0.40–<0.60 | 12,784 (40.64%) | 10,522 (33.45%) |
-| 0.60–<0.80 | 1,555 (4.94%) | 3,370 (10.71%) |
-| 0.80–1.00 | 701 (2.23%) | 0 (0%) |
-
-- Sources [shared-domain-distributions.csv](../4-tables-and-figures/tables/results-2026-11-30/shared-domain-distributions.csv),
-  [shared-domain-class-counts.csv](../4-tables-and-figures/tables/results-2026-11-30/shared-domain-class-counts.csv),
-  and [shared-histograms.png](../4-tables-and-figures/figs/results-2026-11-30/shared-histograms.png).
--->
-
-<!--
-## HSI and Shared-Input MaxEnt Agreement
-
-- Of 31,460 paired cells, 11,424 (36.31%) have the same class, 14,277 (45.38%) are exactly one class apart, and 5,759 (18.31%) are more than one class apart. The within-one total, including exact matches, is 25,701 cells (81.69%).
-- HSI has the higher class in 12,051 cells (38.31%). Shared-input MaxEnt has the higher class in 7,985 (25.38%). All 701 cells in the highest HSI class fall in the middle MaxEnt class (0.40–<0.60).
-- Continuous-score Spearman rho 0.416 and Pearson r 0.406. Mean HSI minus MaxEnt score difference +0.052, mean absolute difference 0.164, and 41.27% within 0.10 score units.
-- The difference map shows HSI class minus shared-input MaxEnt class. Positive values cluster across much of southwestern Pensacola Bay and parts of central East Bay. Negative values occur in parts of central and lower Escambia Bay and toward eastern East Bay. Zero indicates the same score interval.
-- Sources [hsi-shared-maxent-agreement.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-agreement.csv),
-  [hsi-shared-maxent-class-cross-tab.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-class-cross-tab.csv),
-  [shared-class-differences.png](../4-tables-and-figures/figs/results-2026-11-30/shared-class-differences.png),
-  and [shared-suitability-maps.png](../4-tables-and-figures/figs/results-2026-11-30/shared-suitability-maps.png).
--->
-
-
+There was exact suitability classification agreement between the two compared modeling approaches in 36.3% of the study area. 45.4% of the area fell within one classifcation of each other, making a total of 81.7% being within-one-class agreement. The remaining 18.3% fell outside of one class. HSI was more favorable in classification assigning a higher class to 38.3% of the area versus MaxEnt which assigned a higher class to just 25.4% of the study area. Both correlation metrics suggest modest agreement with the Spearman rho = 0.414 and the Pearson r =  0.406. Mean difference (HSI - MaxEnt) was 0.052, mean absolute difference was 0.164, root mean square difference was 0.206, and 41.3% of all cell values were within 0.1 suitability units [@tbl-hsi-tbl-hsi-comparison]. Overall, model prediction agreement was generally positive, but predictions deviated substantially from equal at either extreme [@fig-hsi-scatter] . 
 
 ```{r}
 #| label: tbl-hsi-comparison
-#| tbl-cap: "Cell-level comparison between MaxEnt and HSI habitat-suitability predictions."
+#| tbl-cap: "Cell-level comparison between shared-input MaxEnt and HSI habitat-suitability predictions."
 #| echo: false
 #| warning: false
-#| eval: false
 
-maxent_suitability <- readRDS(
-  here("2-data", "models", "maxent_suitability.rds")
-)
+hsi_comparison <- read.csv(here::here("4-tables-and-figures", "tables", "hsi-comparison.csv"))
 
-hsi_suitability <- readRDS(
-  here("2-data", "models", "hsi_suitability.rds")
-)
-
-compareRaster(
-  maxent_suitability,
-  hsi_suitability,
-  extent = TRUE,
-  rowcol = TRUE,
-  crs = TRUE,
-  res = TRUE,
-  orig = TRUE,
-  stopiffalse = TRUE
-)
-
-comparison_data <- tibble(
-  maxent = getValues(maxent_suitability),
-  hsi = getValues(hsi_suitability)
-) %>%
-  drop_na()
-
-hsi_comparison <- tibble(
-  Metric = c(
-    "Pearson correlation",
-    "Spearman correlation",
-    "Mean signed difference",
-    "Mean absolute difference",
-    "Root mean square difference",
-    "Cells within 0.10 suitability units"
-  ),
-  Value = c(
-    sprintf("%.3f", cor(comparison_data$maxent, comparison_data$hsi)),
-    sprintf(
-      "%.3f",
-      cor(
-        comparison_data$maxent,
-        comparison_data$hsi,
-        method = "spearman"
-      )
-    ),
-    sprintf(
-      "%.3f",
-      mean(comparison_data$maxent - comparison_data$hsi)
-    ),
-    sprintf(
-      "%.3f",
-      mean(abs(comparison_data$maxent - comparison_data$hsi))
-    ),
-    sprintf(
-      "%.3f",
-      sqrt(mean((comparison_data$maxent - comparison_data$hsi)^2))
-    ),
-    scales::percent(
-      mean(abs(comparison_data$maxent - comparison_data$hsi) <= 0.10),
-      accuracy = 0.1
-    )
-  )
-)
-
-kable(
+knitr::kable(
   hsi_comparison,
   booktabs = TRUE,
   align = c("l", "r")
 )
 ```
 
+![HSI VS MaxEnt Suitability Comparison Plot]((4-tables-and-figures/figures/hsi-scatter.png){#fig-hsi-scatter width="75%"})
+
+Model agreement was located predominately in northern Escambia Bay, southern portions of Blackwater Bay, and a ring of agreement in central East Bay. Max Ent was highly favored in the extreme easter portions of East Bay and portions of central Escambia Bay. The HSI was highly favorable in the central portion of central East bay, with modest to high favorability occuring throughout Pensacola Bay [@fig-hsi-comparison]. 
+
+![HSI vs MaxEnt Suitability Comparison.](4-tables-and-figures/maps/habitat-favorabilty-comparison.png){#fig-hsi-comparison width="75%"}
+
+
+
 ```{r}
-#| label: fig-hsi-comparison
-#| fig-cap: "Spatial comparison of MaxEnt and HSI habitat-suitability predictions. Positive differences indicate greater suitability predicted by MaxEnt."
-#| fig-width: 12
-#| fig-height: 5
-#| echo: false
-#| warning: false
+#| label: fig-hsi-comparison-source
 #| eval: false
+
+### ONLY RUN ONCE AND THEN LOAD FROM DISK TO SAVE RENDER TIME ###
 
 suitability_difference <- maxent_suitability - hsi_suitability
 
@@ -671,32 +568,39 @@ raster::plot(
 par(old_par)
 ```
 
+
 ```{r}
-#| label: fig-hsi-scatter
-#| fig-cap: "Cell-level relationship between MaxEnt and HSI habitat-suitability predictions. The dashed line represents perfect agreement."
+#| label: fig-hsi-scatter-source
+#| fig-cap: "Relationship between shared-input MaxEnt and HSI suitability scores for a random sample of up to 20,000 paired cells. The dashed line indicates equal numerical scores."
 #| fig-width: 7
 #| fig-height: 6
 #| echo: false
 #| warning: false
-#| eval: false
+
+### ONLY RUN ONCE THEN LOAD OUTPUT FROM DISK FOR FASTER RENDERING ###
 
 set.seed(42)
 
-comparison_plot_data <- comparison_data %>%
-  slice_sample(n = min(20000, n()))
+comparison_plot_data <- dplyr::slice_sample(
+  comparison_data,
+  n = min(20000, nrow(comparison_data))
+)
 
-ggplot(
+hsi_scatter <- ggplot(
   comparison_plot_data,
-  aes(
-    x = hsi,
-    y = maxent
-  )
+  aes(x = hsi, y = maxent)
 ) +
   geom_point(
     color = "#2166AC",
     alpha = 0.15,
     size = 0.7
   ) +
+  geom_smooth(
+  method = "lm",
+  se = FALSE,
+  color = "#D6604D",
+  linewidth = 0.8
+) +
   geom_abline(
     slope = 1,
     intercept = 0,
@@ -705,11 +609,102 @@ ggplot(
   ) +
   coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
   labs(
+    title = "HSI - MaxEnt Prediction Comparison",
     x = "HSI suitability",
-    y = "MaxEnt suitability"
+    y = "Shared-input MaxEnt suitability"
   ) +
   theme_minimal()
+
+hsi_scatter
+
+ggplot2::ggsave(
+  filename = here::here(
+    "4-tables-and-figures", "figs", "hsi-scatter.png"
+  ),
+  plot = hsi_scatter,
+  width = 7,
+  height = 6,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
 ```
+
+```{r}
+#| label: tbl-hsi-comparison-source
+#| echo: false
+#| warning: false
+
+### ONLY RUN ONCE THEN LOAD OUTPUT FROM DISK FOR FASTER RENDERING ###
+
+maxent_suitability <- terra::rast(
+  here::here("2-data", "rasters", "comp_me_suitability.tif")
+)
+
+hsi_suitability <- terra::rast(
+  here::here("2-data", "hsm", "normalized_suitability.tif")
+)
+
+# Align HSI to the shared-input MaxEnt grid.
+hsi_suitability <- terra::project(
+  hsi_suitability,
+  maxent_suitability,
+  method = "bilinear"
+)
+
+comparison_data <- data.frame(
+  maxent = terra::values(maxent_suitability, mat = FALSE),
+  hsi = terra::values(hsi_suitability, mat = FALSE)
+)
+
+comparison_data <- comparison_data[
+  is.finite(comparison_data$maxent) &
+    is.finite(comparison_data$hsi),
+]
+
+score_difference <- comparison_data$hsi - comparison_data$maxent
+
+comparison_values <- c(
+  cor(comparison_data$maxent, comparison_data$hsi),
+  cor(
+    comparison_data$maxent,
+    comparison_data$hsi,
+    method = "spearman"
+  ),
+  mean(score_difference),
+  mean(abs(score_difference)),
+  sqrt(mean(score_difference^2)),
+  mean(abs(score_difference) <= 0.10)
+)
+
+hsi_comparison <- data.frame(
+  Metric = c(
+    "Pearson correlation",
+    "Spearman correlation",
+    "Mean signed difference (HSI minus MaxEnt)",
+    "Mean absolute difference",
+    "Root mean square difference",
+    "Cells within 0.10 suitability units"
+  ),
+  Value = c(
+    sprintf("%.3f", comparison_values[1:5]),
+    scales::percent(comparison_values[6], accuracy = 0.1)
+  )
+)
+
+write.csv(
+  hsi_comparison,
+  here::here("4-tables-and-figures", "tables", "hsi-comparison.csv"),
+  row.names = FALSE
+)
+
+knitr::kable(
+  hsi_comparison,
+  booktabs = TRUE,
+  align = c("l", "r")
+)
+``` 
+
 <!--
 ## Summary of Major Results
 
@@ -722,4 +717,6 @@ ggplot(
   and [hsi-shared-maxent-agreement.csv](../4-tables-and-figures/tables/results-2026-11-30/hsi-shared-maxent-agreement.csv).
 -->
 
-d
+## Summary 
+
+Across the four spatial partitions, WQP-ME had higher AUC in three, it's omission was lower in partitions 2 and 3, higher in partition 1, and tied in partition 4. ME-SI had higher CBI in three of the four partitions. ME-WQP had more than half the study area scored below 0.20 ("Low Suitability") compared to roughly a third of ME-SI falling within the Low classification. Between the HSI and ME-SI ~82% of the study area was within-one-class agreement, and finally, in areas where the HSI and ME-SI disagreed, the HSI ranked suitability higher ~60% of the time. 

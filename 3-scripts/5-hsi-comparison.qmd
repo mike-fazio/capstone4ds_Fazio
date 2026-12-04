@@ -623,6 +623,8 @@ freq(maxent_class)
 #| fig-width: 9
 #| fig-height: 5
 
+study_area <-  readRDS(here::here("2-data", "processed", "study_area.rds"))
+
 hsi_plot <- terra::mask(
   hsi,
   terra::vect(
@@ -747,6 +749,8 @@ ggsave(
 ```{r}
 #| label: plot-maxent-map
 
+complete_mask <- terra::rast(here::here("2-data", "rasters", "complete_mask.tif"))
+
 my_bbox <- sf::st_bbox(
   c(
     xmin = terra::xmin(complete_mask),
@@ -797,7 +801,7 @@ me_map <-
   #   inner.margins = c(0.2, 0.2, 0.2, 0.2)
   # ) +
   tmap::tm_title(
-    "C. virginica Habitat Suitability (MaxEnt)",
+    "C. virginica Habitat Suitability (Shared-Input MaxEnt)",
     fontface = 2,
     position = tm_pos_out("center", "top", pos.h = "left", pos.v = "BOTTOM")
   ) +
@@ -805,7 +809,7 @@ me_map <-
 
 me_map
 
-tmap_save(me_map, file.path(map_directory, "comp_classified_me_suitability.png"))
+tmap_save(me_map, file.path(map_directory, "habitat-suitability-classified-me-si.png"))
 ```
 
 ```{r}

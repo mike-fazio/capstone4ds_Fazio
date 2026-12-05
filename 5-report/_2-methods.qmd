@@ -123,7 +123,8 @@ A modified habitat suitability index (HSI) was created using a modified version 
 
 ```{r}
 #| label: tbl-hsi-classification-table
-#| caption: Input classification or transformation as documented by PPBEP.
+#| tbl-cap: "Habitat Suitability Index Classification"
+#| tbl-pos: H
 
 hsi_classes <- tibble::tribble(
   ~Input, ~Weight, ~`Value Range`, ~`Suitability Score`,
@@ -152,18 +153,17 @@ hsi_classes <- tibble::tribble(
 )
 
 hsi_classes %>%
-  knitr::kable(
-    caption = "Habitat Suitability Index Classification",
+  kableExtra::kbl(
+    longtable = FALSE,
     booktabs = TRUE,
     align = c("l", "c", "c", "c")
   ) %>%
-   kableExtra::collapse_rows(
+  kableExtra::collapse_rows(
     columns = 1:2,
     target = 1,
     valign = "middle"
   ) %>%
   kableExtra::kable_styling(
-    latex_options = "HOLD_position",
     position = "center",
     font_size = 9
   ) %>%

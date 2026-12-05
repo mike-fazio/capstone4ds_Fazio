@@ -28,22 +28,49 @@ It should be recognized that not all environmental factors are often not adequat
 
 ::: {.landscape}
 
+```{=latex}
+\thispagestyle{empty}
+\AddToHookNext{shipout/foreground}{%
+  \put(\dimexpr\paperwidth-.5in\relax,-.5\paperheight){%
+    \makebox(0,0){\rotatebox{90}{\normalfont\normalsize\thepage}}%
+  }%
+}
+\begingroup
+\linespread{1}\selectfont
+```
+
 ```{r}
 #| label: tbl-environmental-drivers
 #| tbl-cap: "Common environmental drivers of Eastern Oyster habitat suitability."
-#| tbl-colwidths: [20, 60, 10]
-
+#| tbl-colwidths: [20, 62, 18]
 
 oyster_drivers <- readr::read_csv(
   "4-tables-and-figures/tables/env-vars-descriptions.csv",
   show_col_types = FALSE
 )
 
-knitr::kable(
-  oyster_drivers,
-  format = "pipe",
-  align = c("l", "l", "l")
+source_keys <- c(
+  "Barnes2007", "Birch2021", "Christensen1997",
+  "Geselbracht2024", "LaPeyre2021", "Pollack2012"
 )
+row_keys <- stringr::str_extract_all(
+  oyster_drivers$Sources, "(?<=@)[[:alnum:]_-]+"
+)
+oyster_drivers$Sources <- vapply(
+  row_keys,
+  function(keys) paste(match(keys, source_keys), collapse = ", "),
+  character(1)
+)
+
+knitr::kable(oyster_drivers, format = "pipe", align = c("l", "l", "c"))
+```
+
+**Sources.** (1) @Barnes2007, (2) @Birch2021, (3) @Christensen1997,
+(4) @Geselbracht2024, (5) @LaPeyre2021, (6) @Pollack2012.
+
+```{=latex}
+\par
+\endgroup
 ```
 
 :::
@@ -60,7 +87,7 @@ Within the PBS, HSIs have been used to develop GIS-based habitat suitability mod
 
 These previous studies alone highlight the strengths and weaknesses of the HSI approaches. Some of the strengths include interoperability, adaptability, and the integration of ecological knowledge, but the results entirely rely on expert decisions regarding variable selection, suitability functions, weighting and scoring, and how to aggregate the results. All of these present opportunity for differing outputs even if the same inputs were used by different groups [@Geselbracht2024; @Johnson2005]. Furthere, these models are often estuary specific, meaning that practitioners must start from the beginning with each new ecological system. 
 
-*Maximum Entropy Modelling (MaxEnt)*
+*Maximum Entropy Modeling (MaxEnt)*
 
 MaxEnt is a presence-background SDM framework based on general-purpose machine learning methods that are useful for making predictions using incomplete information by relating environmental conditions at known occurrence locations to the environmental conditions throughout the study area [@Phillips2006; @Elith2011]. Some of the main benefits of MaxEnt is that it uses presence-only data, reducing the need for the often unavailable absence data, it has the ability to model complex interactions between environmental conditions, and it has demonstrated high predictive performance while limiting overfitting through regularization [@Phillips2009; @Merow2013; @Elith2011]. The fact that MaxEnt modeling is tailored to presence only modeling is especially useful here as there is an existing dataset featuring oyster presence locations in which the Florida Wildlife Commission explicitly collected occurrence data without including absence locations [@FWC2026].
 

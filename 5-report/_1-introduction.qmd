@@ -42,7 +42,7 @@ It should be recognized that not all environmental factors are often not adequat
 ```{r}
 #| label: tbl-environmental-drivers
 #| tbl-cap: "Common environmental drivers of Eastern Oyster habitat suitability."
-#| tbl-colwidths: [20, 62, 18]
+#| tbl-pos: H
 
 oyster_drivers <- readr::read_csv(
   "4-tables-and-figures/tables/env-vars-descriptions.csv",
@@ -62,7 +62,16 @@ oyster_drivers$Sources <- vapply(
   character(1)
 )
 
-knitr::kable(oyster_drivers, format = "pipe", align = c("l", "l", "c"))
+kableExtra::kbl(
+  oyster_drivers,
+  booktabs = TRUE,
+  longtable = FALSE,
+  align = c("l", "l", "c")
+) %>%
+  kableExtra::column_spec(1, width = "3.5cm") %>%
+  kableExtra::column_spec(2, width = "10.8cm") %>%
+  kableExtra::column_spec(3, width = "3.1cm") %>%
+  kableExtra::kable_styling(latex_options = "scale_down")
 ```
 
 **Sources.** (1) @Barnes2007, (2) @Birch2021, (3) @Christensen1997,

@@ -119,28 +119,9 @@ The study ended with several results to report including the spatial interpolati
 
 ## Water-Quality Data Coverage
 
-There were 25,665 raw observations from across all five parameter datasets, representing 174 unique site locations. Chlorophyll-a had 1,845 records from 54 sites. Processing resulted in 27 binned values using 666. Dissolved Oxygen had 6,261 observations from 169 sites. Processing reduced the data to 68 binned values using 3,010 observations. Salinity returned 6,994 observation values from 159 sites. The data was processed into 67 binned values using 3,400 observations.  Turbidity had 3,402 observed values from 146 sites. After processing there were 61 binned values using 1,429 observations. Water temperature had 7,161 raw observations from 169 sites. Data processing returned 68 binned values using 3,441 observations. Overall, data processing returned 291 parameterized data values using 11,946 fo the 25,665 original values, representing 46.5% of the original dataset (@tbl-data-summary).
+There were 25,665 raw observations from across all five parameter datasets, representing 174 unique site locations. Chlorophyll-a had 1,845 records from 54 sites. Processing resulted in 27 binned values using 666. Dissolved Oxygen had 6,261 observations from 169 sites. Processing reduced the data to 68 binned values using 3,010 observations. Salinity returned 6,994 observation values from 159 sites. The data was processed into 67 binned values using 3,400 observations.  Turbidity had 3,402 observed values from 146 sites. After processing there were 61 binned values using 1,429 observations. Water temperature had 7,161 raw observations from 169 sites. Data processing returned 68 binned values using 3,441 observations. Overall, data processing returned 291 parameterized data values using 11,946 fo the 25,665 original values, representing 46.5% of the original dataset.
 
 For all parameters, the data was heavily skewed spatially, with the majority of samples located in Escambia and Pensacola Bays. Chlorophyll-a in particular had much fewer sites and almost no observations located in the eastern half of the study area. Due to such a lack of spatial distribution, chlorophyll-a was subsequently dropped from the analysis (@fig-monitoring-coverage). 
-
-```{r}
-#| label: tbl-data-summary
-#| tbl-cap: "Summary of raw and processed warm-season water-quality data by environmental parameter."
-#| tbl-pos: "!htb"
-#| echo: false
-#| warning: false
-
-wq_summary <- read.csv(here::here("4-tables-and-figures", "tables", "wq-summary.csv"))
-
-knitr::kable(
-  wq_summary,
-  booktabs = TRUE,
-  align = c("l", "r", "r", "r", "r", "r"),
-  digits = 0,
-  format.args = list(big.mark = ",", scientific = FALSE)
-)
-
-```
 
 ![Spatial distribution of monitoring stations represented in each raw water-quality dataset.](4-tables-and-figures/figs/monitoring-sites.png){#fig-monitoring-coverage width="75%" fig-pos="!htb"}
 
@@ -176,6 +157,8 @@ Mean MAE for the water temperature sensitivity analysis ranged from 0.978 to 1.1
 #| warning: false
 
 validation_summary <- read.csv(here::here("4-tables-and-figures", "tables", "ipdw-validation.csv"))
+
+# TODO: fix column names, remove first column "X", add shrink option so that the table will fit.
 
 kable(
   validation_summary,

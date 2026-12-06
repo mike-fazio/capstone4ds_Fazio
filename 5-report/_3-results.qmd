@@ -156,9 +156,17 @@ Mean MAE for the water temperature sensitivity analysis ranged from 0.978 to 1.1
 #| echo: false
 #| warning: false
 
-validation_summary <- read.csv(here::here("4-tables-and-figures", "tables", "ipdw-validation.csv"))
+validation_summary <- read.csv(here::here("4-tables-and-figures", "tables", "ipdw-validation.csv")) 
 
-# TODO: fix column names, remove first column "X", add shrink option so that the table will fit.
+validation_summary <- validation_summary %>%
+  dplyr::select(
+    Parameter = 1,
+    Units = 2,
+    `Mean MAE ± SD` = 3,
+    `Mean RMSE ± SD` = 4,
+    `Mean Bias` = 5,
+    `Mean Coverage` = 6
+  )
 
 kable(
   validation_summary,
@@ -176,18 +184,13 @@ Initial oyster presence data was heavily skewed and had to be thinned in order t
 
 ![Eastern oyster occurrences before and after spatial thinning, with background sampling points.](4-tables-and-figures/maps/occurrence_comparison.png){#fig-oyster-occurrences width="75%"}
 
-## MaxEnt Modeling Results
-
-### Water Quality Portal MaxEnt Model (ME-WQP)
+## Water Quality Portal MaxEnt Model (ME-WQP) Performance
 
 Overall, ME-WQP performance was moderate with 11 of the 24 candidate models having $\bar{AUC} \le 0.50$. Across the 24 candidate models, training AUC ranged from 0.747 to 0.863, while mean validation AUC ranged from 0.460 to 0.703. Mean validation Continuous Boyce Index (CBI) ranged from −0.290 to 0.525, and mean 10th-percentile omission rates ranged from 0.115 to 0.250. AICc values ranged from 677.70 to 693.66, with model complexity ranging from 3 to 14 nonzero coefficients.
 
-The selected model used linear, quadratic, and hinge (LQH) features with a regularization multiplier of 0.5 [@tbl-maxent-selection]. This configuration achieved the highest mean validation AUC (0.703 ± 0.136) and tied for the lowest mean 10th-percentile omission rate (0.115 ± 0.091). Its mean validation CBI was 0.289 ± 0.342, with a training AUC of 0.862.
+The selected model used linear, quadratic, and hinge (LQH) features with a regularization multiplier of 0.5. This configuration achieved the highest mean validation AUC (0.703 ± 0.136) and tied for the lowest mean 10th-percentile omission rate (0.115 ± 0.091). Its mean validation CBI was 0.289 ± 0.342, with a training AUC of 0.862.
 
 LQHP with a regularization multiplier of 0.5 achieved the same mean omission rate (0.115), with a slightly lower mean validation AUC (0.697) and CBI (0.273). The highest validation CBI (0.525) occurred with LQHP at a regularization multiplier of 1.0. The lowest AICc (677.70) was achieved by the LQ configuration with a regularization multiplier of 0.5. This model had a mean validation AUC of 0.520 and CBI of −0.234.
-
-
-#### ME-WQP Spatial Validation by Partition
 
 Performance across (ME-WQP) spatial folds also varied. Across the four partitions, partition 1 had the highest AUC (0.843), partiion 3 had the highest 10% Omission (22.22%) and partition 4 had the hiest CBI (0.766). Minimum-training-presence averaged 5.90% ± 6.84 (@tbl-wqp-validation-folds). 
 
@@ -217,9 +220,7 @@ wqp_validation_folds <- read.csv(
 knitr::kable(wqp_validation_folds, booktabs = TRUE, align = "lrrr")
 ```
 
-#### ME-WQP Null Comparison
-
-The null model (NM) performed slightly worse than ME-WQP having a mean AUC of 0.532 ± 0.05 compared to 0.703. The 10% Omission was also much higher than ME-WQP at 32.15 ± 12.08%. Finally, the NM had a lower CBI than ME-WQP at 0.167±0.154 compared to 0.289 (@tbl-wqp-null-comparison). 
+In one-sided comparisons, ME-WQP performed better thant the null model (NM) which had a mean AUC of 0.532 ± 0.05 compared to 0.703. The NMs 10th-percentile omission was also much higher than ME-WQP at 32.15 ± 12.08%. Finally, the NM had a lower CBI than ME-WQP at 0.167±0.154 compared to 0.289. Both the AUC and 10th-percentile omission were signifacnt at α = 0.05 (p = 0.000344 and 0.043400, respectively), however the difference in CBI was not (p = 0.216, @tbl-wqp-null-comparison).
 
 ```{r}
 #| label: tbl-wqp-null-comparison
@@ -229,36 +230,34 @@ The null model (NM) performed slightly worse than ME-WQP having a mean AUC of 0.
 
 wqp_null_table <- read_csv(here::here("4-tables-and-figures", "tables", "wqp_null_table.csv"))
 
+wqp_null_table <- wqp_null_table %>%
+  dplyr::select(
+    `Validation Metric` = `Validation metric`,
+    `ME-WQP` = `WQP MaxEnt`,
+    `Null` = `Null mean`,
+    `Null SD` = `Null SD`,
+    `z` = `z`,
+    `p (α = 0.05)` = `p`
+  )
+
 knitr::kable(wqp_null_table, booktabs = TRUE, align = "lrrrrr")
 
 ```
 
-
-
-
-#### ME-WQP Response Patterns
-
-- The type-2 cloglog curves vary one predictor at a time across its range at occurrence locations and average predictions over those locations. The five numeric panels omit categorical sediment. The fit retains 14 coefficients, including sediment-category terms.
-
-Modeled suitability had varied response depending on the the predictor. For DO the range was 5.90-6.71 mg/L and suitability ranged from 0.169 to 0.995. The response continually decreased as DO increased. Salinity had a range of 13.52–16.61 ppt and the suitability ranged from 0.446 to 0.817, increasing until roughly 15.50ppt before beginning to fall. Turbidity had a range of 1.89-2.99 NTU and suitability ranged from 0.433 to 0.911, gradually rising as turbidity increased before levelinmg off at roughly 2.8 NTU. Water temperature range was 26.96-28.48°C and the suitability score ranged from 0.496 to 0.703. The response curve sharply rose up from the minimum to roughtly 27.25°C before plateuing at the max score. Finally, Oyster recruitment values ranged from 3.96-7.45 and the suitability ranged from 0.540 to 0.788, the response curve gradually fell as oyster recruitment rose [@fig-wqp-response]. Sediment did not have a response curve as it was a categorical variable, however each category did recieve a suitability score. Mud recieved the highest score of 0.776, sand had the lowest score of 0.509, and muddy sand was in between with a score of 0.650.   
+Response curves for the suitability model varied depending on the the predictor. For DO the range was 5.90-6.71 mg/L and suitability ranged from 0.169 to 0.995. The response continually decreased as DO increased. Salinity had a range of 13.52–16.61 ppt and the suitability ranged from 0.446 to 0.817, increasing until roughly 15.50ppt before beginning to fall. Turbidity had a range of 1.89-2.99 NTU and suitability ranged from 0.433 to 0.911, gradually rising as turbidity increased before levelinmg off at roughly 2.8 NTU. Water temperature range was 26.96-28.48°C and the suitability score ranged from 0.496 to 0.703. The response curve sharply rose up from the minimum to roughtly 27.25°C before plateuing at the max score. Finally, Oyster recruitment values ranged from 3.96-7.45 and the suitability ranged from 0.540 to 0.788, the response curve gradually fell as oyster recruitment rose [@fig-wqp-response]. Sediment did not have a response curve as it was a categorical variable, however each category did recieve a suitability score. Mud recieved the highest score of 0.776, sand had the lowest score of 0.509, and muddy sand was in between with a score of 0.650.   
 
 ![ME-WQP Response Plots.](4-tables-and-figures/figs/resp_curves_wqp.png){#fig-wqp-response width="75%" fig-pos="!htb"} 
 
-
-#### ME-WQP Model Predicted Suitability
-
-The logistic relative suitability scores ranged from near 0 to 0.987. The Mean ± SD was 0.235 ± 0.220, and the median value was 0.171. The inner 50% of data fell between 0.019 adn 0.422. When classified into 5 equal interval classes, overall modeled suitability was poor. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 - 0.39), Intermediate (0.40 - 0.59), Intermediate-High (0.60 - 0.79), and High (> 0.80); the percentage of coverages were: 53.01%, 19.49%, 21.27%, 6.02%, and 0.22%, respectively. The highest suitability region occured in the very far eastern portion of East Bay near the mouth of East Bay River, Intermediate-High classification covered the remainder of that region into eastern and northeasten East Bay. Central Escambia and East Bays, along with southern Blackwater Bay were mixed between Intermediate and Intermediate-Low classifications. Low classifcation covered nearly all of Pensacola Bay, northern Escambia Bay, and northern Blackwater Bay  [@fig-wqp-suitability]. 
+The predicted suitability scores ranged from near 0 to 0.987. The Mean ± SD was 0.235 ± 0.220, and the median value was 0.171. The inner 50% of data fell between 0.019 adn 0.422. When classified into 5 equal interval classes, overall modeled suitability was poor. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 - 0.39), Intermediate (0.40 - 0.59), Intermediate-High (0.60 - 0.79), and High (> 0.80); the percentage of coverages were: 53.01%, 19.49%, 21.27%, 6.02%, and 0.22%, respectively. The highest suitability region occured in the very far eastern portion of East Bay near the mouth of East Bay River, Intermediate-High classification covered the remainder of that region into eastern and northeasten East Bay. Central Escambia and East Bays, along with southern Blackwater Bay were mixed between Intermediate and Intermediate-Low classifications. Low classifcation covered nearly all of Pensacola Bay, northern Escambia Bay, and northern Blackwater Bay  [@fig-wqp-suitability]. 
 
 ![ME-WQP Model Suitability Predictions.](4-tables-and-figures/maps/wqp_classified_me_suitability.png){#fig-wqp-suitability width="75%" fig-pos="!htb"}
 
 
-### Shared-Input MaxEnt Model
+## Shared-Input MaxEnt Model (ME-SI) Performance
 
 The MaxEnt Shared-Input Model (ME-SI) had seven environmental predictors includeing DO, Salinity, Turbidity, Water Temperature, Oyster Recruitment, Sediment, and Chlorophyll-a. Performance was less thant that of ME-WQP, but results were still moderate. There were 24 model candidates and the training AUC ranged from 0.790 to 0.847, with mean validation AUC 0.582 to 0.654, mean CBI was 0.014 to 0.484, and the mean 10% omission was 40.97$ to 46.53%. AICc ranged from 681.93 to 897.71 and non-zero coefficient counds ranged from 5 to 26. The selected model was a linear (L) model with rm = 3 with 6 non-zero coefficients retained. This model was tied for lowest omission (40.97%), but had the highest CBI (0.415) amoung those that were tied. AICc was 684.14 (ΔAICc 2.21). LQH with rm = 0.5 had the overall highest mean validation AUC (0.645) and CBI (0.484), with 42.75% omission and 21 retained non-zero coefficients. 
 
-#### ME-SI Spatial Validation
-
-Mean validation AUC for ME-SI wasw 0.619 ± 0.109 (mean ± SD), mean 10% omission was 40.97%, and mean CBI was 0.415 ± 0.460. The highest AUC was 0.69 in partion 1, which also had the lowest 10% omission rate (0%). The highest validation CBI was 0.877 for partion 4, which had an AUC slightly lower than that of partition 1 (0.687). The highest omission rate was in partition 3 (88.89%) and the lowest CBI was -0.005 in partion 2. Partition 2 omitted 5 out of 8 presences and partition 3 ommited 8 out of 9. All results can be seen in @tbl-si-validation-folds. 
+Mean spatial cross validation AUC for ME-SI was 0.619 ± 0.109 (mean ± SD), mean 10th-percentile omission was 40.97%, and mean CBI was 0.415 ± 0.460. The highest AUC was 0.69 in partion 1, which also had the lowest 10th-percentile omission rate (0%). The highest validation CBI was 0.877 for partion 4, which had an AUC slightly lower than that of partition 1 (0.687). The highest omission rate was in partition 3 (88.89%) and the lowest CBI was -0.005 in partion 2. Partition 2 omitted 5 out of 8 presences and partition 3 ommited 8 out of 9. All results can be seen in @tbl-si-validation-folds. 
 
 ```{r}
 #| label: tbl-si-validation-folds
@@ -286,19 +285,15 @@ wqp_validation_folds <- read.csv(
 knitr::kable(wqp_validation_folds, booktabs = TRUE, align = "lrrr")
 ```
 
-#### ME-SI Response Patterns
-
-The model fit five out of six provided predictors to type-2 logistic curves covering the occurerence-value ranges. Salinity decreased in suitabilty between observed ranges of 18.45ppt to 24.89ppt with suitability scores ranging from 0.703 to 0.311. Suitability was positively relatied to turbidity, increased from .408 (5.75 NTU) to 0.617 (13.22 NTU). Water temperature descresed slightly from 0.549 (25.56°C) to 0.525 (29.21°C). Oyster recruitment increased suitabiltiy from a score of 0.377 at the recruitment index value of 0.413 to a maximum suitability score of 0.695 at recruitment index 0.887. Suitability decreased as chlorophyll-a values rose, from a score of 0.576 (4.503 ug/L) to 0.378 (18.234 ug/L). Bottom sediment had a suitability score of 0.506 for sand, 0.538 for muddy sand, and 0.538 for mud. Finally, dissolved oxygen was supplied as an input predictor, but did not retain a non zero coefficient. 
+Response curves again varied depending on the modeled predictor. The model fit five out of six provided predictors to type-2 logistic curves covering the occurerence-value ranges. Salinity decreased in suitabilty between observed ranges of 18.45ppt to 24.89ppt with suitability scores ranging from 0.703 to 0.311. Suitability was positively relatied to turbidity, increased from .408 (5.75 NTU) to 0.617 (13.22 NTU). Water temperature descresed slightly from 0.549 (25.56°C) to 0.525 (29.21°C). Oyster recruitment increased suitabiltiy from a score of 0.377 at the recruitment index value of 0.413 to a maximum suitability score of 0.695 at recruitment index 0.887. Suitability decreased as chlorophyll-a values rose, from a score of 0.576 (4.503 ug/L) to 0.378 (18.234 ug/L). Bottom sediment had a suitability score of 0.506 for sand, 0.538 for muddy sand, and 0.538 for mud. Finally, dissolved oxygen was supplied as an input predictor, but did not retain a non zero coefficient. 
 
 ![ME-SI Response Plots.](4-tables-and-figures/figs/resp_curves_si.png){#fig-si-response width="75%" fig-pos="!htb"} 
 
-#### ME-SI Predicted Suitability 
-
-The logistic relative suitability scores ranged from 0.026 to 0.780. The mean ± SD was 0.336 ± 0.203, and the median value was 0.353. The inner 50% of data fell between 0.126 and 0.492. When classified into 5 equal interval classes, most modeled suitability fell within the Low through Intermediate classes. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 – 0.39), Intermediate (0.40 – 0.59), Intermediate-High (0.60 – 0.79), and High (≥ 0.80); the percentages of coverage were 32.65%, 23.26%, 33.39%, 10.71%, and 0.00%, respectively. The highest predictions were located in the eastern and southeastern Escambia Bay, which fell within the Intermediate-High classification. Additionally, a narrow band on Intermediate-High classificatoin  occured allong the eastern margin of lower Escambia Bay. Intermediate suitability region extended across central East Bay and portions of central and lower Escambia Bay. Most of Blackwater Bay fell within the Intermediate-Low classification. Finally, upper Escambia Bay, most of southwestern Pensacola Bay, and norhtern Blackwater Bay all fell within Low classification [@fig-habitat-suitability-classified-si]. 
+The predicted suitability scores ranged from 0.026 to 0.780. The mean ± SD was 0.336 ± 0.203, and the median value was 0.353. The inner 50% of data fell between 0.126 and 0.492. When classified into 5 equal interval classes, most modeled suitability fell within the Low through Intermediate classes. For each of the classes: Low (< 0.20), Intermediate-Low (0.20 – 0.39), Intermediate (0.40 – 0.59), Intermediate-High (0.60 – 0.79), and High (≥ 0.80); the percentages of coverage were 32.65%, 23.26%, 33.39%, 10.71%, and 0.00%, respectively. The highest predictions were located in the eastern and southeastern Escambia Bay, which fell within the Intermediate-High classification. Additionally, a narrow band on Intermediate-High classificatoin  occured allong the eastern margin of lower Escambia Bay. Intermediate suitability region extended across central East Bay and portions of central and lower Escambia Bay. Most of Blackwater Bay fell within the Intermediate-Low classification. Finally, upper Escambia Bay, most of southwestern Pensacola Bay, and norhtern Blackwater Bay all fell within Low classification [@fig-habitat-suitability-classified-si]. 
 
 ![ME-SI Model Suitability Predictions.](4-tables-and-figures/maps/habitat-suitability-classified-me-si.png){#fig-habitat-suitability-classified-si width="75%" fig-pos="!htb"}
 
-### Habitiat Suitability Index Suitability
+## Habitiat Suitability Index Suitability
 
 The normalized HSI suitability scores ranged from 0.012 to 0.905. The mean ± SD was 0.387 ± 0.156, and the median value was 0.390. The inner 50% of data fell between 0.278 and 0.481. When classified into 5 equal interval classes, most modeled suitability fell within the Intermediate-Low and Intermediate classes. For each of the classes: Low (< 0.20), Intermediate-Low (0.20–< 0.40), Intermediate (0.40–< 0.60), Intermediate-High (0.60–< 0.80), and High (≥ 0.80); the percentages of coverage were 12.25%, 40.22%, 40.43%, 4.89%, and 2.21%, respectively. The highest suitability was concentrated to the central East Bay area, which wa surrounded by Intermediate-High suitability. Intermediate suitability exened across a majoriy of central Pensacola and East Bays. Large portions of Blackwater Bay and northern East Bay fell withing the Intermediate-Low classification. Upper Escambia Bay contained the largest concentration of Low suitability [@fig-habitat-suitability-classified-hsi]. 
 

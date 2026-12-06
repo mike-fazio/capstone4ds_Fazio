@@ -28,7 +28,7 @@ It should be recognized that not all environmental factors are often not adequat
 
 ::: {.landscape}
 
-```{=latex}
+```{latex}
 \thispagestyle{empty}
 \AddToHookNext{shipout/foreground}{%
   \put(\dimexpr\paperwidth-.5in\relax,-.5\paperheight){%
@@ -77,7 +77,7 @@ kableExtra::kbl(
 **Sources.** (1) @Barnes2007, (2) @Birch2021, (3) @Christensen1997,
 (4) @Geselbracht2024, (5) @LaPeyre2021, (6) @Pollack2012.
 
-```{=latex}
+```{latex}
 \par
 \endgroup
 ```

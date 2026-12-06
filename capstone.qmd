@@ -30,11 +30,13 @@ date: last-modified
 bibliography: references.bib
 format:
   elsevier-pdf:
+    number-sections: true
+    number-depth: 3
     keep-tex: false
     journal:
       name: UWF Data Science M.S. Capstone
       formatting: review
-      # model: 3p # Don't set a model with preprint
+      model: 3p
       cite-style: authoryear
 execute: 
   echo: false

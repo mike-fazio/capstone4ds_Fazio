@@ -33,6 +33,9 @@ format:
     number-sections: true
     number-depth: 3
     keep-tex: false
+    fig-pos: tbp
+    tbl-pos: tbp
+    include-in-header: formatting.tex
     journal:
       name: UWF Data Science M.S. Capstone
       formatting: preprint
@@ -53,6 +56,10 @@ execute:
 {{< include 5-report/_4-discussion.qmd >}}
 
 {{< include 5-report/_5-conclusion.qmd >}}
+
+```{=latex}
+\FloatBarrier
+```
 
 # References
 

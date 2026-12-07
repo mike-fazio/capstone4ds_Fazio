@@ -26,24 +26,10 @@ Perhaps the most influential and widely reported environmental driver of oyster 
 
 It should be recognized that some environmental factors are poorly represented across the study area, and therefore careful consideration should be given when selecting the final dataset used for modeling habitat suitability [@LaPeyre2021; @Geselbracht2024; @Christensen1997].
 
-::: {.landscape}
-
-```{=latex}
-\thispagestyle{empty}
-\AddToHookNext{shipout/foreground}{%
-  \put(\dimexpr\paperwidth-.5in\relax,-.5\paperheight){%
-    \makebox(0,0){\rotatebox{90}{\normalfont\normalsize\thepage}}%
-  }%
-}
-\begingroup
-\linespread{1}\selectfont
-\vspace*{\fill}
-```
-
 ```{r}
 #| label: tbl-environmental-drivers
 #| tbl-cap: "Common environmental drivers of eastern oyster habitat suitability."
-#| tbl-pos: H
+#| tbl-pos: tbp
 
 oyster_drivers <- readr::read_csv(
   "4-tables-and-figures/tables/env-vars-descriptions.csv",
@@ -69,22 +55,18 @@ kableExtra::kbl(
   longtable = FALSE,
   align = c("l", "l", "c")
 ) %>%
-  kableExtra::column_spec(1, width = "3.5cm") %>%
-  kableExtra::column_spec(2, width = "10.8cm") %>%
-  kableExtra::column_spec(3, width = "3.1cm") %>%
-  kableExtra::kable_styling(latex_options = "scale_down", position = "center")
+  kableExtra::column_spec(1, width = "2.8cm") %>%
+  kableExtra::column_spec(2, width = "9.5cm") %>%
+  kableExtra::column_spec(3, width = "1.7cm") %>%
+  kableExtra::footnote(
+    general = "(1) \\citet{Barnes2007}, (2) \\citet{Birch2021}, (3) \\citet{Christensen1997}, (4) \\citet{Geselbracht2024}, (5) \\citet{LaPeyre2021}, (6) \\citet{Pollack2012}.",
+    general_title = "Sources: ",
+    escape = FALSE,
+    threeparttable = TRUE,
+    footnote_as_chunk = TRUE
+  ) %>%
+  kableExtra::kable_styling(latex_options = "scale_down", position = "center", font_size = 9)
 ```
-
-**Sources.** (1) @Barnes2007, (2) @Birch2021, (3) @Christensen1997,
-(4) @Geselbracht2024, (5) @LaPeyre2021, (6) @Pollack2012.
-
-```{=latex}
-\par
-\vspace*{\fill}
-\endgroup
-```
-
-:::
 
 ## Species Distribution Modeling
 

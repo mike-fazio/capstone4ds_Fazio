@@ -1,0 +1,26 @@
+% Consistent figure canvases and flexible float placement.
+\usepackage{etoolbox}
+\let\paperincludegraphics\includegraphics
+\newcommand{\paperfigure}[2][]{%
+  \begin{minipage}[c][4.3in][c]{\linewidth}
+    \centering
+    \paperincludegraphics[width=\linewidth,height=4.3in,keepaspectratio]{#2}%
+  \end{minipage}%
+}
+\AtBeginEnvironment{figure}{\let\includegraphics\paperfigure}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\raggedbottom
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\usepackage{placeins}

@@ -6,7 +6,7 @@ ME-WQP had a higher mean AUC and a lower omission rate at the 10th-percentile th
 
 Data preparation and interpolation may have contributed to model variability by smoothing local conditions. IPDW accounted for land barriers during interpolation, supporting its use in the study area. Although mean absolute error varied little across tuning settings, the resulting surfaces ranged from broad gradients to patterns strongly influenced by local observations. Broad gradients may be more plausible where conditions change gradually, but uneven monitoring coverage and the use of long-term seasonal means can obscure local conditions and short-term extremes. At the monitoring locations, the interpolation tended to overpredict low observed values and underpredict high observed values for all four water quality predictors [@fig-ipdw-prediction-slope].
 
-![IPDW observed versus predicted values.](4-tables-and-figures/figs/ipdw-observed-predicted.png){#fig-ipdw-prediction-slope width="75%"}
+![IPDW observed versus predicted values.](4-tables-and-figures/figs/ipdw-observed-predicted.png){#fig-ipdw-prediction-slope width="100%" fig-pos="tbp"}
 
 ## Model agreement and disagreement
 

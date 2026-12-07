@@ -6,7 +6,7 @@ All data analysis and processing were performed using the R programming language
 
 As previously described, the study area for this project is the Pensacola Bay System which includes portions of Pensacola Bay, Escambia Bay, East Bay and Blackwater Bay [@fig-study-area]. Boundaries of this study area were determined by using the Florida Department of Environmental Protection (FDEP) Waterbody IDs ArcGIS Online feature [@FDEP2005WBIDs]. The dataset was filtered to include only relevant WBIDs (nine IDs in the 548 series) and then combined to create a singular study area polygon. This polygon also served as a spatial filter and was used to extract relevant environmental data from much larger datasets in the coming data gathering. The chosen WBIDs were used in order to match the previous study area applied in @Geselbracht2024 and @PPBEP_OysterRestoration.
 
-![Study area for the Pensacola Bay System.](4-tables-and-figures/maps/study_area.png){#fig-study-area width="75%"}
+![Study area for the Pensacola Bay System.](4-tables-and-figures/maps/study_area.png){#fig-study-area width="100%" fig-pos="tbp"}
 
 ## Data Acquisition and Processing
 
@@ -70,7 +70,7 @@ A modified habitat suitability index (HSI) was created using a modified version 
 ```{r}
 #| label: tbl-hsi-classification-table
 #| tbl-cap: "Habitat Suitability Index Classification"
-#| tbl-pos: '!htb'
+#| tbl-pos: tbp
 
 hsi_classes <- tibble::tribble(
   ~Input, ~Units, ~Weight, ~`Value Range`, ~`Suitability Score`,
@@ -106,7 +106,7 @@ hsi_classes %>%
   kableExtra::kbl(
     longtable = FALSE,
     booktabs = TRUE,
-    align = c("l", "c", "c", "c")
+    align = c("l", "c", "c", "c", "c")
   ) %>%
   kableExtra::collapse_rows(
     columns = 1:2,

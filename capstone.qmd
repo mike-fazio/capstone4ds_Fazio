@@ -35,7 +35,7 @@ format:
     keep-tex: false
     journal:
       name: UWF Data Science M.S. Capstone
-      formatting: review
+      formatting: preprint
       model: 3p
       cite-style: authoryear
 execute: 

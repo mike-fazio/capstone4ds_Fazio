@@ -265,7 +265,9 @@ print(fold_summary)
 ```
 
 ```{r}
-#| Create Spatial CV Partitions Map
+#| label: spatial-cv-partitions-maps
+
+# Create Spatial CV Partitions Map
 
 fold_points <- pb_data %>%
   mutate(
@@ -426,9 +428,10 @@ final_model <- model_seq
 plot(
   model_seq,
   type = "logistic",
-  ylab = "Predicted suitability",
+  ylab = "Predicted suitability (logistic)",
   main = "WQP MaxEnt Response Curves"
 )
+
 
 
 ```

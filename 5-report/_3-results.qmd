@@ -49,11 +49,11 @@ processed_data <- list(
 )
 
 parameter_units <- c(
-  "Chlorophyll-a" = "ug/L",
+  "Chlorophyll-a" = "µg/L",
   "Dissolved Oxygen" = "mg/L",
   "Salinity" = "ppt",
   "Turbidity" = "NTU",
-  "Temperature" = "degrees C"
+  "Temperature" = "°C"
 )
 
 # Saved IPDW sensitivity results
@@ -139,7 +139,7 @@ Dissolved oxygen sensitivity had a mean MAE ranging from 0.426 to 0.507 mg/L. Th
 
 ### Salinity
 
-The salinity sensitivity analysis had a mean MAE ranging from 2.397 ppt to 3.125 ppt. The lowest reported MAE with 100% model coverage was 2.49 ppt using a distance power of 0.50 and a maximum range of 10 km. The lowest mean MAE, 2.397 ppt, was achieved using a distance power of 3.00 and a maximum range of 5 km, but model coverage fell to 96.1%. The difference in mean MAE between the lowest achieved DP-MR combination and the actual DP-MR combination used was 0.000119 ppt (@tbl-ipdw-validation). Spatial cross-validation of the final model fit had a MAE of 2.49 ppt (SD = 0.036) and an RMSE of 3.444 ppt (SD = 0.024). The model slightly overpredicted salinity values (+0.140 ppt) and achieved 100% coverage. The predicted values ranged from 2.31 to 26.73 ppt (n = 33,792; µ = 16.36 ppt; SD = 3.14; @tbl-ipdw-validation). Spatially, salinity generally decreased from west to east with the lowest values being in the northern Blackwater Bay and the highest values located in the southwestern region of Pensacola Bay (@fig-environmental-rasters).
+The salinity sensitivity analysis had a mean MAE ranging from 2.397 ppt to 3.125 ppt. The lowest reported MAE with 100% model coverage was 2.49 ppt using a distance power of 0.50 and a maximum range of 10 km. The lowest mean MAE, 2.397 ppt, was achieved using a distance power of 3.00 and a maximum range of 5 km, but model coverage fell to 96.1%. The difference in mean MAE between the lowest achieved DP-MR combination and the actual DP-MR combination used was 0.093 ppt (@tbl-ipdw-validation). Spatial cross-validation of the final model fit had a MAE of 2.49 ppt (SD = 0.036) and an RMSE of 3.444 ppt (SD = 0.024). The model slightly overpredicted salinity values (+0.140 ppt) and achieved 100% coverage. The predicted values ranged from 2.31 to 26.73 ppt (n = 33,792; µ = 16.36 ppt; SD = 3.14; @tbl-ipdw-validation). Spatially, salinity generally decreased from west to east with the lowest values being in the northern Blackwater Bay and the highest values located in the southwestern region of Pensacola Bay (@fig-environmental-rasters).
 
 ### Turbidity
 
@@ -160,15 +160,15 @@ validation_summary <- read.csv(here::here("4-tables-and-figures", "tables", "ipd
 
 validation_summary <- validation_summary %>%
   dplyr::select(
-    Parameter = 1,
-    Units = 2,
-    `Mean MAE ± SD` = 3,
-    `Mean RMSE ± SD` = 4,
-    `Mean Bias` = 5,
-    `Mean Coverage` = 6
+    Parameter = 2,
+    Units = 3,
+    `Mean MAE ± SD` = 4,
+    `Mean RMSE ± SD` = 5,
+    `Mean Bias` = 6,
+    `Mean Coverage` = 7
   )
 
-kable(
+knitr::kable(
   validation_summary,
   booktabs = TRUE,
   align = "llrrrrrr"
@@ -186,13 +186,13 @@ Initial oyster presence data was heavily skewed and had to be thinned in order t
 
 ## Water Quality Portal MaxEnt Model (ME-WQP) Performance
 
-Overall, ME-WQP performance was moderate with 11 of the 24 candidate models having $\bar{AUC} \le 0.50$. Across the 24 candidate models, training AUC ranged from 0.747 to 0.863, while mean validation AUC ranged from 0.460 to 0.703. Mean validation Continuous Boyce Index (CBI) ranged from −0.290 to 0.525, and mean 10th-percentile omission rates ranged from 0.115 to 0.250. AICc values ranged from 677.70 to 693.66, with model complexity ranging from 3 to 14 nonzero coefficients.
+Overall, ME-WQP performance was moderate with 11 of the 24 candidate models having $\bar{AUC} \le 0.50$. Across the 24 candidate models, training AUC ranged from 0.747 to 0.863, while mean validation AUC ranged from 0.460 to 0.703. Mean validation Continuous Boyce Index (CBI) ranged from −0.290 to 0.525, and mean 10th-percentile omission rates ranged from 11.5% to 25.0%. AICc values ranged from 677.70 to 693.66, with model complexity ranging from 3 to 14 nonzero coefficients.
 
-The selected model used linear, quadratic, and hinge (LQH) features with a regularization multiplier of 0.5. This configuration achieved the highest mean validation AUC (0.703 ± 0.136) and tied for the lowest mean 10th-percentile omission rate (0.115 ± 0.091). Its mean validation CBI was 0.289 ± 0.342, with a training AUC of 0.862.
+The selected model used linear, quadratic, and hinge (LQH) features with a regularization multiplier of 0.5. This configuration achieved the highest mean validation AUC (0.703 ± 0.136) and tied for the lowest mean 10th-percentile omission rate (11.5% ± 9.1 pts). Its mean validation CBI was 0.289 ± 0.342, with a training AUC of 0.862.
 
-LQHP with a regularization multiplier of 0.5 achieved the same mean omission rate (0.115), with a slightly lower mean validation AUC (0.697) and CBI (0.273). The highest validation CBI (0.525) occurred with LQHP at a regularization multiplier of 1.0. The lowest AICc (677.70) was achieved by the LQ configuration with a regularization multiplier of 0.5. This model had a mean validation AUC of 0.520 and CBI of −0.234.
+LQHP with a regularization multiplier of 0.5 achieved the same mean omission rate (11.5%), with a slightly lower mean validation AUC (0.697) and CBI (0.273). The highest validation CBI (0.525) occurred with LQHP at a regularization multiplier of 1.0. The lowest AICc (677.70) was achieved by the LQ configuration with a regularization multiplier of 0.5. This model had a mean validation AUC of 0.520 and CBI of −0.234.
 
-Performance across ME-WQP spatial folds also varied. Across the four partitions, partition 1 had the highest AUC (0.843), partition 3 had the highest omission rate at the 10th-percentile threshold (22.22%), and partition 4 had the highest CBI (0.766). The mean omission rate at the minimum training presence threshold was 5.90% (SD = 6.84 percentage points) (@tbl-wqp-validation-folds).
+Performance across ME-WQP spatial folds also varied. Across the four partitions, partition 1 had the highest AUC (0.843), partition 3 had the highest omission rate at the 10th-percentile threshold (22.22%), and partition 4 had the highest CBI (0.766). The mean omission rate at the minimum training presence threshold was 5.90% (SD = 6.84 pts) (@tbl-wqp-validation-folds).
 
 ```{r}
 #| label: tbl-wqp-validation-folds
@@ -258,7 +258,7 @@ Response curves for the suitability model varied depending on the predictor. Dis
 
 ![ME-WQP Response Plots.](4-tables-and-figures/figs/resp_curves_wqp.png){#fig-wqp-response width="75%" fig-pos="!htb"} 
 
-The predicted suitability scores ranged from near 0 to 0.987. The mean ± SD was 0.235 ± 0.220, and the median value was 0.171. The inner 50% of data fell between 0.019 and 0.422. The five equal-width suitability classes were low (< 0.20), intermediate-low (0.20 to < 0.40), intermediate (0.40 to < 0.60), intermediate-high (0.60 to < 0.80), and high (≥ 0.80). The percentages of the study area in those classes were 53.01%, 19.49%, 21.27%, 6.02%, and 0.22%, respectively. The highest suitability region occurred in the very far eastern portion of East Bay near the mouth of East Bay River. The intermediate-high class covered the remainder of that region into eastern and northeastern East Bay. Central Escambia and East Bays, along with southern Blackwater Bay were mixed between Intermediate and Intermediate-Low classifications. Low classification covered nearly all of Pensacola Bay, northern Escambia Bay, and northern Blackwater Bay  [@fig-wqp-suitability].
+The predicted suitability scores ranged from near 0 to 0.987. The mean ± SD was 0.235 ± 0.220, and the median value was 0.171. The inner 50% of data fell between 0.019 and 0.422. The five equal-width suitability classes were Low (< 0.20), Intermediate-Low (0.20 to < 0.40), Intermediate (0.40 to < 0.60), Intermediate-High (0.60 to < 0.80), and High (≥ 0.80). The percentages of the study area in those classes were 53.01%, 19.49%, 21.27%, 6.02%, and 0.22%, respectively. The highest suitability region occurred in the very far eastern portion of East Bay near the mouth of East Bay River. The intermediate-high class covered the remainder of that region into eastern and northeastern East Bay. Central Escambia and East Bays, along with southern Blackwater Bay were mixed between Intermediate and Intermediate-Low classifications. Low classification covered nearly all of Pensacola Bay, northern Escambia Bay, and northern Blackwater Bay  [@fig-wqp-suitability].
 
 ![ME-WQP Model Suitability Predictions.](4-tables-and-figures/maps/wqp_classified_me_suitability.png){#fig-wqp-suitability width="75%" fig-pos="!htb"}
 
@@ -319,7 +319,7 @@ The normalized HSI suitability scores ranged from 0.012 to 0.905. The mean ± SD
 
 ## HSI and Shared-Input MaxEnt Comparison
 
-There was exact suitability classification agreement between the two compared modeling approaches in 36.3% of the study area. 45.4% of the area fell within one classification of each other, making a total of 81.7% being within-one-class agreement. The remaining 18.3% fell outside of one class. HSI was more favorable in classification assigning a higher class to 38.3% of the area versus MaxEnt which assigned a higher class to just 25.4% of the study area. Both correlation metrics suggest modest agreement with the Spearman rho = 0.414 and the Pearson r =  0.406. Mean difference (HSI - MaxEnt) was 0.052, mean absolute difference was 0.164, root mean square difference was 0.206, and 41.3% of all cell values were within 0.1 suitability units [@tbl-hsi-comparison]. Overall, model prediction agreement was generally positive, but predictions deviated substantially from the line of equality at either extreme [@fig-hsi-scatter].
+There was exact suitability classification agreement between the two compared modeling approaches in 36.3% of the study area. 45.4% of the area fell within one classification of each other, making a total of 81.7% being within-one-class agreement. The remaining 18.3% fell outside of one class. HSI was more favorable in classification assigning a higher class to 38.3% of the area versus MaxEnt which assigned a higher class to just 25.4% of the study area. Both correlation metrics suggest modest agreement with the Spearman rho = 0.416 and the Pearson r =  0.406. Mean difference (HSI - MaxEnt) was 0.052, mean absolute difference was 0.164, root mean square difference was 0.206, and 41.3% of all cell values were within 0.1 suitability units [@tbl-hsi-comparison]. Overall, model prediction agreement was generally positive, but predictions deviated substantially from the line of equality at either extreme [@fig-hsi-scatter].
 
 ```{r}
 #| label: tbl-hsi-comparison

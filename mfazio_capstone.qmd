@@ -1,6 +1,6 @@
 ---
 title: Evaluating Maximum Entropy Modeling for Eastern Oyster (*Crassostrea virginica*) Habitat Suitability in the Pensacola Bay System
-subtitle: DRAFT
+
 
 author:
   - name: M. V. Fazio 
@@ -13,8 +13,8 @@ author:
           city: Pensacola
           state: Florida
           postal-code: "32514"
-    attributes:
-        corresponding: true
+          email: mvf2@students.uwf.edu
+
     note: "In partial fulfillment of the requirements for the degree of Master of Science in Data Science"
 
 keywords: 
@@ -60,6 +60,11 @@ execute:
 ```{=latex}
 \FloatBarrier
 ```
+
+# Data and Code Availability {.unnumbered}
+
+The analysis scripts, source data, and Quarto source documents for this report are available in the
+[project’s GitHub repository](https://github.com/mike-fazio/capstone4ds_Fazio).
 
 # References
 

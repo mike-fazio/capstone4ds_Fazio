@@ -151,7 +151,7 @@ ggplot(
   ) +
   theme_minimal()
 
-ggsave("chla_sens_plot", path = here::here("4-tables-and-figures", "figs"), device = "png")
+ggsave("chla_sens_plot.png", path = here::here("4-tables-and-figures", "figs"), device = "png")
 
 
 #| eval: false
@@ -219,7 +219,7 @@ ggplot(
   ) +
   theme_minimal()
 
-ggsave("sal_sens_plot.png", path = here::here("4-tables-and-figures"))
+ggsave("sal_sens_plot.png", path = here::here("4-tables-and-figures", "figs"))
 
 ```
 
@@ -312,7 +312,7 @@ ggplot(
   ) +
   theme_minimal()
 
-ggsave("water_temp_sens_plot.png", path = here::here("4-tables-and-figures"))
+ggsave("water_temp_sens_plot.png", path = here::here("4-tables-and-figures", "figs"))
 
 ```
 
@@ -411,7 +411,7 @@ ggplot(
   ) +
   theme_minimal()
 
-ggsave("do_sens_plot.png", path = here::here("4-tables-and-figures"))
+ggsave("do_sens_plot.png", path = here::here("4-tables-and-figures", "figs"))
 
 ```
 
@@ -505,7 +505,7 @@ ggplot(
   ) +
   theme_minimal()
 
-ggsave("turb_sens_plot.png", path = here::here("4-tables-and-figures"))
+ggsave("turb_sens_plot.png", path = here::here("4-tables-and-figures", "figs"))
 
 ```
 

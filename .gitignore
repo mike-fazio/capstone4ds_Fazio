@@ -9,3 +9,17 @@ Literature/
 
 /.quarto/
 **/*.quarto_ipynb
+
+# Generated render and review files
+/_freeze/
+/tmp/
+/output/
+/Project/
+/agsm.bst
+/elsarticle.cls
+/elsarticle-*.bst
+/*.spl
+/5-report/*.html
+/5-report/*_files/
+/5-report/*.rmarkdown
+~$*

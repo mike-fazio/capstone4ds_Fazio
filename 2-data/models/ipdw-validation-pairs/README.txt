@@ -66,3 +66,13 @@ partition-generation code was unavailable, so this is a new validation run.
 Execution uses a separate local Rscript process, not cloud compute. The user's
 interactive R console is not used. This directory is separate from original
 model statistics and prediction rasters.
+
+Final project use
+
+The final observed-versus-predicted figure uses only dissolved oxygen, salinity,
+turbidity and water temperature. Recruitment is excluded by the plotting chunk
+in 3-scripts/3-environmental-rasters.qmd. Its checkpoints and combined-table rows
+are retained to document this historical auxiliary validation run.
+stats_oys_rec.rds is retained because run-validation.R reads it when comparing
+this run with the earlier saved statistics. The unused ipdw_oys_rec.rds
+interpolation object is not required by this helper or by the final figure.

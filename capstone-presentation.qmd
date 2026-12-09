@@ -283,7 +283,7 @@ Sources: maxent_selected_settings.csv, maxent_cross_validation_metrics.csv, me_m
 
 ## WQP MaxEnt and null models
 
-![](4-tables-and-figures/figs/results-2026-11-30/wqp-null-comparison.png){height=400 fig-alt="Null distributions of omission and CBI across 100 iterations, with red lines marking the empirical WQP model."}
+![](4-tables-and-figures/figs/wqp-null-comparison.png){height=400 fig-alt="Null distributions of omission and CBI across 100 iterations, with red lines marking the empirical WQP model."}
 
 ::: {.small}
 
@@ -310,7 +310,7 @@ Sources: maxent_null_model.rds, wqp-null-summary.csv, wqp-null-iterations.csv, a
 :::: {.columns}
 ::: {.column width="66%"}
 ::: {.fig-tall}
-![](4-tables-and-figures/figs/results-2026-11-30/wqp-suitability.png){fig-alt="Current WQP MaxEnt relative-suitability map with higher scores toward eastern East Bay."}
+![](4-tables-and-figures/figs/wqp-suitability.png){fig-alt="Current WQP MaxEnt relative-suitability map with higher scores toward eastern East Bay."}
 :::
 :::
 ::: {.column width="34%"}
@@ -391,7 +391,7 @@ Sources: comp_model_eval.rds; selected-models.csv and selected-model-folds.csv. 
 ## HSI and shared-input MaxEnt maps
 
 ::: {.fig-pair}
-![](4-tables-and-figures/figs/results-2026-11-30/shared-suitability-maps.png){fig-alt="HSI and shared-input MaxEnt maps displayed on identical cells and a common zero-to-one color scale."}
+![](4-tables-and-figures/figs/shared-suitability-maps.png){fig-alt="HSI and shared-input MaxEnt maps displayed on identical cells and a common zero-to-one color scale."}
 :::
 
 ::: {.small}
@@ -411,7 +411,7 @@ Sources: normalized_suitability.tif aligned to comp_me_suitability.tif using the
 
 ## Distributions and class agreement
 
-![](4-tables-and-figures/figs/results-2026-11-30/shared-histograms.png){height=390 fig-alt="HSI and shared-input MaxEnt histograms using the same paired cells, common bins, and shared axes."}
+![](4-tables-and-figures/figs/shared-histograms.png){height=390 fig-alt="HSI and shared-input MaxEnt histograms using the same paired cells, common bins, and shared axes."}
 
 | Same class | Within one class | Spearman rho |
 |--:|--:|--:|
@@ -452,7 +452,7 @@ Orange indicates higher MaxEnt class.
 :::
 ::: {.column width="57%"}
 ::: {.fig-tall}
-![](4-tables-and-figures/figs/results-2026-11-30/shared-class-differences.png){fig-alt="Class difference map, with higher HSI classes in purple and higher MaxEnt classes in orange."}
+![](4-tables-and-figures/figs/shared-class-differences.png){fig-alt="Class difference map, with higher HSI classes in purple and higher MaxEnt classes in orange."}
 :::
 :::
 ::::

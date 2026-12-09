@@ -29,6 +29,8 @@ cost_raster <- ipdw::costrasterGen(
 raster::crs(cost_raster) <- sf::st_crs(study_area)$wkt
 log_step("Cost raster ready:", nrow(cost_raster), "rows x", ncol(cost_raster), "columns")
 
+# Historical auxiliary run: recruitment is retained here for provenance.
+# The final figure uses only the four water-quality predictors.
 spec <- tibble::tribble(
   ~predictor, ~parameter, ~value_col,
   "do", "Dissolved oxygen", "mean",
